@@ -604,16 +604,17 @@ try{var FL=[];for(var z=0;z<L.length;z++){var x=L[z];FL.push(x.rot?await rotF(x.
 for(var q=0;q<FL.length;q++){await subUpload(sl.value,FL[q],function(t){ms.textContent=t},q,FL.length)}ms.textContent='تم التسليم بنجاح.';clr();var M2=await jget('/api/sub?rid='+SESS.rid);render(T,M2);var m2=el('p','dmut','تم التسليم بنجاح.');box.insertBefore(m2,box.firstChild)}catch(e){ms.textContent=subErr(e);bt.disabled=false}});
 if(P.length)[sl,brow,ct,tr,fi,pi,ci,bt,ms].forEach(function(e){box.appendChild(e)});
 if(P.length)box.appendChild(el('p','dmut','ملف PDF واحد، أو حتى 10 صور (لا تخلط بينهم)، وكل ملف حتى 3 ميغا. إذا الورقة أو الدرس أكثر من صفحة: صوّر كل صفحة بالترتيب، وتقدر تحذف أو تدوّر أو تعيد تصوير أي صورة قبل التسليم. التسليم الجديد لنفس النوع يستبدل القديم كله.'));
-P.concat(PX).forEach(function(p){var m=S[p.id],r=el('div','subrow'),t=el('span',null,p.n);if(m&&m.ap){t.appendChild(stT(' · تم التسليم ✓ (معتمد)','ok'))}else if(m){var FS=subFiles(m);t.appendChild(stT(' · تم التسليم '+String(m.upd).slice(0,10)+' · '+(FS.length>1?FS.length+' ملفات · ':'')+szt(m.size),'ok'))}else t.appendChild(stT(' · لم يُسلَّم','bad'));r.appendChild(t);
+P.concat(PX).forEach(function(p){var m=S[p.id],r=el('div','subrow'),t=el('span',null,p.n);if(m&&m.ap){t.appendChild(stT(' · تم التسليم ✓ (معتمد)','ok'))}else if(m&&m.rj){t.appendChild(stT(' · غير مقبول، راجع المعلم'+(P.indexOf(p)>=0?' وأعد التسليم':''),'bad'))}else if(m){var FS=subFiles(m);t.appendChild(stT(' · تم التسليم '+String(m.upd).slice(0,10)+' · '+(FS.length>1?FS.length+' ملفات · ':'')+szt(m.size),'ok'))}else t.appendChild(stT(' · لم يُسلَّم','bad'));r.appendChild(t);
 if(m&&!m.ap){subFiles(m).forEach(function(F0,fx){var v=el('button','btn2',subFiles(m).length>1?'عرض '+(fx+1):'عرض');v.type='button';v.addEventListener('click',function(){v.disabled=true;subView(p.id,m,fx).catch(function(){ms.textContent='تعذّر فتح الملف.'}).then(function(){v.disabled=false})});r.appendChild(v)})}box.appendChild(r)})}
 Promise.all([jget('/api/sub?types=1'),jget('/api/sub?rid='+SESS.rid)]).then(function(r){render(r[0],r[1])}).catch(function(){box.innerHTML='';box.appendChild(el('p','dmut','تعذّر تحميل التسليمات الآن.'))})}
 function dlBox(){var w=el('div','ntf');w.hidden=true;
-Promise.all([jget('/api/sub?types=1'),jget('/api/sub?rid='+SESS.rid)]).then(function(R){var P=(R[0].proj||[]).filter(function(p){return p.dl}),S=R[1].subs||{};if(!P.length)return;
+Promise.all([jget('/api/sub?types=1'),jget('/api/sub?rid='+SESS.rid)]).then(function(R){var S=R[1].subs||{},P=(R[0].proj||[]).filter(function(p){return p.dl||(S[p.id]&&S[p.id].rj)});if(!P.length)return;
 var n=new Date(),t=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);
-P.sort(function(a,b){return a.dl<b.dl?-1:1});
+P.sort(function(a,b){return (a.dl||'9')<(b.dl||'9')?-1:1});
 w.appendChild(el('h4',null,'مواعيد تسليم المشاريع'));var ul=el('ul');
-P.forEach(function(p){var k=Math.round((new Date(p.dl+'T00:00:00')-new Date(t+'T00:00:00'))/864e5),done=!!S[p.id],txt,cl='';
-if(done){txt='تم تسليم «'+p.n+'» ✓';cl='good'}
+P.forEach(function(p){var k=p.dl?Math.round((new Date(p.dl+'T00:00:00')-new Date(t+'T00:00:00'))/864e5):999,rj=!!(S[p.id]&&S[p.id].rj),done=!!S[p.id]&&!rj,txt,cl='';
+if(rj){txt='لم يُقبل تسليم «'+p.n+'»، راجع المعلم'+(k>=0?' وأعد التسليم':'');cl='bad'}
+else if(done){txt='تم تسليم «'+p.n+'» ✓';cl='good'}
 else if(k<0){txt='انتهى موعد تسليم «'+p.n+'» ('+p.dl+') ولم يُسلَّم';cl='bad'}
 else if(k===0){txt='آخر موعد لتسليم «'+p.n+'» اليوم ('+p.dl+')';cl='bad'}
 else{txt='آخر موعد لتسليم «'+p.n+'»: '+p.dl+' (باقي '+k+(k<=10?' أيام':' يوم')+')';cl=k<=3?'bad':''}
