@@ -49,7 +49,7 @@ async function rjSub(rid, pid, msg) {
 async function delAllSub(rid) {
   const ks = (await pipe([['HKEYS', 'ofuq:sub:' + rid]]))[0].result || [];
   for (const k of ks) await delSub(rid, k);
-  await pipe([['DEL', 'ofuq:sub:' + rid], ['SREM', 'ofuq:subrids', rid]]);
+  await pipe([['DEL', 'ofuq:sub:' + rid], ['DEL', 'ofuq:tm:' + rid], ['SREM', 'ofuq:subrids', rid]]);
 }
 module.exports = async function (req, res) {
   try {
@@ -104,6 +104,14 @@ module.exports = async function (req, res) {
         await delSub(o.rid, o.pid);
       } else if (o.o === 'subok' && RIDRE.test(o.rid) && IDRE.test(o.pid)) {
         await okSub(o.rid, o.pid);
+      } else if (o.o === 'tmsg' && RIDRE.test(o.rid)) {
+        const mg = typeof o.msg === 'string' ? o.msg.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, 400) : '';
+        if (o.clr) await pipe([['DEL', 'ofuq:tm:' + o.rid]]);
+        else if (mg) {
+          let arr = []; try { const x = JSON.parse((await pipe([['GET', 'ofuq:tm:' + o.rid]]))[0].result); arr = Array.isArray(x) ? x : (x ? [x] : []); } catch (e) { arr = []; }
+          arr.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), msg: mg, upd: new Date().toISOString() });
+          await pipe([['SET', 'ofuq:tm:' + o.rid, JSON.stringify(arr.slice(-20))]]);
+        }
       } else if (o.o === 'subrj' && RIDRE.test(o.rid) && IDRE.test(o.pid)) {
         await rjSub(o.rid, o.pid, typeof o.msg === 'string' ? o.msg.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, 400) : '');
       } else if (o.o === 'suball' && RIDRE.test(o.rid)) {

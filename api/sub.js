@@ -55,10 +55,12 @@ module.exports = async function (req, res) {
         if (!d) return send(res, 404, { error: 'none' });
         return send(res, 200, { d });
       }
-      const a = (await pipe([['HGETALL', 'ofuq:sub:' + rid]]))[0].result || [];
+      const pr = await pipe([['HGETALL', 'ofuq:sub:' + rid], ['GET', 'ofuq:tm:' + rid]]);
+      const a = pr[0].result || [];
       const subs = {};
       for (let j = 0; j < a.length; j += 2) { try { subs[a[j]] = JSON.parse(a[j + 1]); } catch (e) { } }
-      return send(res, 200, { subs });
+      let tm = []; try { const x = pr[1].result ? JSON.parse(pr[1].result) : null; tm = (Array.isArray(x) ? x : (x ? [x] : [])).filter((m) => m && typeof m.msg === 'string').map((m) => ({ id: String(m.id || m.upd || ''), msg: m.msg, upd: m.upd })); } catch (e) { tm = []; }
+      return send(res, 200, { subs, tm });
     }
     if (req.method !== 'POST') return send(res, 405, { error: 'method' });
     const b = await readBody(req);
