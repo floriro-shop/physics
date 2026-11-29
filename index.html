@@ -176,6 +176,9 @@ section{scroll-margin-top:16px}
 .hero{padding-top:20px}
 
 @media print{body>*:not(#pov){display:none!important}body{overflow:visible!important;background:#fff!important}#pov{position:static!important;inset:auto!important;overflow:visible!important;height:auto!important}.povbar,.noprint{display:none!important}}
+.rjov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.rjcd{background:var(--bg);color:var(--ink);border:2px solid #e0584f;border-radius:18px;padding:22px 18px;max-width:560px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.rjh{font-size:1.4rem;font-weight:800;color:#e0584f;margin-bottom:12px}.rjm{font-size:1.25rem;line-height:1.9;white-space:pre-wrap;word-break:break-word;margin-bottom:14px;padding:10px 12px;border-radius:12px;background:rgba(224,88,79,.1)}.rjok{width:100%;font-size:1.15rem}
 .subbox{display:grid;gap:10px;margin:8px 0}
 .pgbr{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.pgbr .btn2{flex:1 1 140px;margin:0}
 .pgt{display:flex;flex-direction:column;gap:8px;margin:8px 0}.pgi{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card)}
@@ -619,6 +622,10 @@ else if(k<0){txt='انتهى موعد تسليم «'+p.n+'» ('+p.dl+') ولم �
 else if(k===0){txt='آخر موعد لتسليم «'+p.n+'» اليوم ('+p.dl+')';cl='bad'}
 else{txt='آخر موعد لتسليم «'+p.n+'»: '+p.dl+' (باقي '+k+(k<=10?' أيام':' يوم')+')';cl=k<=3?'bad':''}
 var li=el('li',cl,txt);ul.appendChild(li)});w.appendChild(ul);w.hidden=false}).catch(function(){});return w}
+function rjModal(){Promise.all([jget('/api/sub?types=1'),jget('/api/sub?rid='+SESS.rid)]).then(function(R){var S=R[1].subs||{},seen={};try{seen=JSON.parse(localStorage.getItem('ofuq_rj_'+SESS.rid)||'{}')}catch(e){}
+var L=[];(R[0].proj||[]).forEach(function(p){var m=S[p.id];if(m&&m.rj&&m.msg&&seen[p.id]!==m.upd)L.push({id:p.id,upd:m.upd,n:p.n,msg:m.msg})});if(!L.length)return;
+var ov=el('div','rjov');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');var cd=el('div','rjcd');cd.appendChild(el('div','rjh','📢 رسالة من المعلم'));
+L.forEach(function(x){var q=el('div','rjm',x.msg);cd.appendChild(q)});var ok=el('button','btn2 rjok','حسناً، موافق');ok.type='button';ok.addEventListener('click',function(){L.forEach(function(x){seen[x.id]=x.upd});try{localStorage.setItem('ofuq_rj_'+SESS.rid,JSON.stringify(seen))}catch(e){}ov.remove()});cd.appendChild(ok);ov.appendChild(cd);document.body.appendChild(ov);ok.focus()}).catch(function(){})}
 function exInfo(r){var X=(r.x||[]).filter(function(x){if(!(x&&(x.d||x.tm||x.du||x.rm||x.fr||x.to||x.nt)))return false;if(x.d){var n=new Date(),t0=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2),hm=('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2);if(x.d<t0||(x.d===t0&&x.te&&hm>x.te))return false}return true});if(!X.length)return null;
 var f12=function(x){if(!x)return '';var h=+x.slice(0,2);return (h>12?h-12:h)+':'+x.slice(3)+(h<12?' ص':' م')},wr=el('div'),now=new Date(),td=now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2)+'-'+('0'+now.getDate()).slice(-2);
 var tgt=function(x){return new Date(x.d+'T'+(x.tm||'00:00')+':00')};
@@ -674,7 +681,7 @@ var C=2*Math.PI*44,rg=sv('svg',{viewBox:'0 0 120 120','class':'dring',role:'img'
 rg.appendChild(sv('circle',{cx:60,cy:60,r:44,fill:'none',stroke:'var(--line)','stroke-width':10}));
 rg.appendChild(sv('circle',{cx:60,cy:60,r:44,fill:'none',stroke:'var(--acc)','stroke-width':10,'stroke-linecap':'round','stroke-dasharray':(pct==null?0:C*pct/100)+' '+C,transform:'rotate(-90 60 60)'}));
 rg.appendChild(sv('text',{x:60,y:68,'text-anchor':'middle'},pct==null?'—':pct+'%'));
-top.appendChild(rg);o.appendChild(top);var ntw=ntfBox(r);if(ntw)o.appendChild(ntw);var exw=exInfo(r);if(exw)o.appendChild(exw);var dlw=dlBox();if(dlw)o.appendChild(dlw);o.appendChild(ttPanel(r));o.appendChild(wsPanel());
+top.appendChild(rg);o.appendChild(top);var ntw=ntfBox(r);if(ntw)o.appendChild(ntw);var exw=exInfo(r);if(exw)o.appendChild(exw);var dlw=dlBox();if(dlw)o.appendChild(dlw);rjModal();o.appendChild(ttPanel(r));o.appendChild(wsPanel());
 var T=el('div','tiles');
 [['حضور',r.p],['غياب',r.a.length],['تأخر',r.l.length],['مستأذن',(r.e||[]).length],['سلوك إيجابي',pos],['سلوك سلبي',neg]].forEach(function(x){var d=el('div','tile',x[0]);d.appendChild(el('b',null,x[1]));T.appendChild(d)});
 o.appendChild(T);
