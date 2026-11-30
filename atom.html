@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تركيب الذرة | موقع أفق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: معلم فيزياء يشرح بوضوح أمام الصف، هادئ وواثق
+   IDEA: لوحة مختبر مظلمة يطفو فيها نموذج الذرة كأنه تحت المجهر
+   PICTURE: ذرة ثلاثية الأبعاد كبيرة تدور: نواة من بروتونات ونيوترونات، ومدارات بإلكترونات
+   COLOUR: كحلي ليلي عميق، أحمر للبروتون، رمادي فضي للنيوترون، سماوي متوهج للإلكترون
+   TYPE: Tajawal بأربعة أحجام؛ LAYOUT: النموذج في الأعلى، أدوات تحته، ثم بطاقات الجسيمات */
+:root{color-scheme:dark;--bg:#070b1a;--panel:#0f1630;--line:#1f2a52;--ink:#eef1ff;--mute:#9aa4cc;--p:#ff4d5e;--n:#b9c0d4;--e:#3fd8ff;--acc:#ffd166}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+header{padding:22px max(5vw,16px) 6px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--mute)}
+.stage{position:relative;height:min(68vh,620px);min-height:380px;margin:10px max(5vw,16px) 0;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#16224a 0%,#0a1028 55%,#060914 100%);border:1px solid var(--line);touch-action:none;cursor:grab}
+.stage:active{cursor:grabbing}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;pointer-events:none;font-size:15px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(7,11,26,.78);border:1px solid currentColor;white-space:nowrap;transform:translate(50%,-50%);transition:opacity .2s}
+.hint{position:absolute;bottom:10px;inset-inline-start:14px;font-size:13px;color:var(--mute);pointer-events:none}
+.sym{position:absolute;top:14px;inset-inline-end:16px;text-align:center;pointer-events:none}
+.sym b{display:block;font:800 44px/1 Tajawal,sans-serif;color:var(--acc);direction:ltr}
+.sym span{font-size:14px;color:var(--mute)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px max(5vw,16px)}
+.els{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-weight:700;min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);color:#1a1300;border-color:var(--acc)}
+button:focus-visible{outline:3px solid var(--e);outline-offset:2px}
+.sep{flex:1 1 20px}
+.emb header .back,.emb .note{display:none}.emb header{padding-top:10px}.emb .stage{height:min(78vh,560px)}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--acc);font-weight:700;text-decoration:none}.back:focus-visible{outline:3px solid var(--e)}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 max(5vw,16px)}
+.count{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:inset -5px -6px 10px rgba(0,0,0,.45),inset 4px 4px 8px rgba(255,255,255,.35)}
+.count b{font-size:32px;line-height:1;font-weight:800}
+.count small{display:block;color:var(--mute);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;padding:22px max(5vw,16px)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h2{margin:0 0 8px;font-size:22px;display:flex;align-items:center;gap:10px}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.card dt{color:var(--mute)}.card dd{margin:0;font-weight:500}
+.ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.note{margin:0 max(5vw,16px) 30px;padding:14px 18px;border-radius:14px;background:#121a3a;border:1px dashed var(--line);color:var(--mute);font-size:15px}
+.note b{color:var(--ink)}
+@media(max-width:600px){.counts{grid-template-columns:1fr}.count b{font-size:26px}.stage{height:58vh}.sym b{font-size:34px}}
+</style>
+</head>
+<body>
+<script>try{if(top!==self)document.documentElement.classList.add('emb')}catch(e){document.documentElement.classList.add('emb')}</script>
+<header>
+  <div>
+    <h1>تركيب الذرة</h1>
+    <p>اسحب لتدوير النموذج، واستخدم العجلة أو إصبعين للتكبير.</p>
+  </div>
+  <a class="back" href="/">الرجوع لموقع أفق ←</a>
+</header>
+
+<div class="stage" id="stage">
+  <div class="sym"><b id="symB">C</b><span id="symN">الكربون</span></div>
+  <div class="tag" id="tNuc" style="color:var(--acc)">النواة (موجبة)</div>
+  <div class="tag" id="tP" style="color:var(--p)">بروتون (موجب +)</div>
+  <div class="tag" id="tN" style="color:var(--n)">نيوترون (متعادل 0)</div>
+  <div class="tag" id="tE" style="color:var(--e)">إلكترون (سالب −)</div>
+  <div class="tag" id="tS" style="color:var(--mute)">مستوى طاقة</div>
+  <div class="hint">النموذج تقريبي وليس بمقياس رسم حقيقي</div>
+</div>
+
+<div class="controls">
+  <div class="els" id="els" role="group" aria-label="اختر العنصر"></div>
+  <span class="sep"></span>
+  <button id="bLbl" aria-pressed="true">الأسماء</button>
+  <button id="bOpen" aria-pressed="false">تكبير النواة</button>
+  <button id="bPause" aria-pressed="false">إيقاف الحركة</button>
+</div>
+
+<div class="counts">
+  <div class="count"><span class="dot" style="background:var(--p)"></span><div><b id="cP">6</b><small>بروتونات (+)</small></div></div>
+  <div class="count"><span class="dot" style="background:var(--n)"></span><div><b id="cN">6</b><small>نيوترونات (متعادلة)</small></div></div>
+  <div class="count"><span class="dot" style="background:var(--e)"></span><div><b id="cE">6</b><small id="cShell">إلكترونات (−) · 2، 4</small></div></div>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <h2><span class="dot" style="background:var(--acc)"></span>النواة</h2>
+    <dl><dt>المكان</dt><dd>مركز الذرة</dd>
+    <dt>تتكوّن من</dt><dd>بروتونات ونيوترونات</dd>
+    <dt>الشحنة</dt><dd>موجبة (+)</dd>
+    <dt>ملاحظة</dt><dd>تحمل تقريبًا كل كتلة الذرة رغم صغر حجمها جدًا</dd></dl>
+  </div>
+  <div class="card">
+    <h2><span class="dot" style="background:var(--p)"></span>البروتون</h2>
+    <dl><dt>الرمز</dt><dd class="ltr">p⁺</dd>
+    <dt>الشحنة</dt><dd>موجبة (+)</dd>
+    <dt>الكتلة</dt><dd><span class="ltr">1.673 × 10⁻²⁷ kg</span></dd>
+    <dt>أهميته</dt><dd>عدده هو العدد الذري، ويحدد نوع العنصر</dd></dl>
+  </div>
+  <div class="card">
+    <h2><span class="dot" style="background:var(--n)"></span>النيوترون</h2>
+    <dl><dt>الرمز</dt><dd class="ltr">n⁰</dd>
+    <dt>الشحنة</dt><dd>متعادل (0)</dd>
+    <dt>الكتلة</dt><dd><span class="ltr">1.675 × 10⁻²⁷ kg</span></dd>
+    <dt>أهميته</dt><dd>العدد الكتلي = البروتونات + النيوترونات</dd></dl>
+  </div>
+  <div class="card">
+    <h2><span class="dot" style="background:var(--e)"></span>الإلكترون</h2>
+    <dl><dt>الرمز</dt><dd class="ltr">e⁻</dd>
+    <dt>الشحنة</dt><dd>سالبة (−)</dd>
+    <dt>الكتلة</dt><dd><span class="ltr">9.11 × 10⁻³¹ kg</span></dd>
+    <dt>المكان</dt><dd>حول النواة في مستويات طاقة، وكتلته أقل من البروتون بنحو 1836 مرة</dd></dl>
+  </div>
+</div>
+
+<p class="note"><b>تنبيه للشرح:</b> هذا نموذج بور المبسّط. في الواقع النواة أصغر من الذرة بنحو مئة ألف مرة، والإلكترونات لا تتحرك في مسارات دائرية محددة بل توجد في سحابة احتمالية (أوربيتالات). الذرة متعادلة لأن عدد الإلكترونات يساوي عدد البروتونات.</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const EL=[
+ {s:'H',n:'الهيدروجين',p:1,nt:0},{s:'He',n:'الهيليوم',p:2,nt:2},{s:'Li',n:'الليثيوم',p:3,nt:4},
+ {s:'C',n:'الكربون',p:6,nt:6},{s:'N',n:'النيتروجين',p:7,nt:7},{s:'O',n:'الأكسجين',p:8,nt:8},
+ {s:'Na',n:'الصوديوم',p:11,nt:12},{s:'Al',n:'الألومنيوم',p:13,nt:14}
+];
+const stage=document.getElementById('stage');
+const $=id=>document.getElementById(id);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(45,1,.1,200);
+let dist=22;
+scene.add(new THREE.AmbientLight(0x8899ff,.45));
+const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(6,9,10);scene.add(key);
+const rim=new THREE.PointLight(0x3fd8ff,.8,60);rim.position.set(-10,-4,-8);scene.add(rim);
+const glow=new THREE.PointLight(0xffaa66,1.2,12);scene.add(glow);
+
+// stars
+{const g=new THREE.BufferGeometry(),a=[];for(let i=0;i<600;i++){const r=60+Math.random()*40,t=Math.random()*6.283,f=Math.acos(2*Math.random()-1);a.push(r*Math.sin(f)*Math.cos(t),r*Math.sin(f)*Math.sin(t),r*Math.cos(f))}
+g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x8899cc,size:.25})))}
+
+const atom=new THREE.Group();scene.add(atom);
+const nucleus=new THREE.Group();atom.add(nucleus);
+const matP=new THREE.MeshStandardMaterial({color:0xff4d5e,roughness:.35,metalness:.1,emissive:0x330008});
+const matN=new THREE.MeshStandardMaterial({color:0xb9c0d4,roughness:.4,metalness:.25});
+const matE=new THREE.MeshStandardMaterial({color:0x3fd8ff,emissive:0x1599c4,emissiveIntensity:1.2,roughness:.2});
+const sphG=new THREE.SphereGeometry(.42,32,24),eG=new THREE.SphereGeometry(.2,24,16);
+function signTex(t,c){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle=c;x.font='bold 110px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(t,64,70);return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true})}
+const sgP=signTex('+','#fff'),sgN=signTex('0','#2a3150'),sgE=signTex('−','#fff');
+const signs=[];const sign=(m,mat,s,r)=>{const sp=new THREE.Sprite(mat);sp.scale.setScalar(s);sp.userData.r=r;m.add(sp);signs.push(sp)};
+let electrons=[],shells=[],nucleons=[],openNuc=false,paused=false,labels=true,cur=3;
+
+function shellsOf(z){const cap=[2,8,8,18],out=[];let r=z;for(const c of cap){if(r<=0)break;out.push(Math.min(c,r));r-=c}return out}
+
+function build(i){
+  cur=i;const e=EL[i];
+  [...nucleus.children].forEach(c=>nucleus.remove(c));
+  shells.forEach(s=>atom.remove(s.g));electrons=[];signs.length=0;shells=[];nucleons=[];
+  const A=e.p+e.nt,R=A>1?.5*Math.cbrt(A)*1.05:0;
+  const types=[];for(let k=0;k<A;k++)types.push(k);
+  // interleave protons and neutrons
+  const arr=[];let pp=e.p,nn=e.nt;for(let k=0;k<A;k++){if(pp&&(!nn||(k%2===0)))arr.push('p'),pp--;else arr.push('n'),nn--}
+  for(let k=0;k<A;k++){
+    const f=(k+.5)/A,phi=Math.acos(1-2*f),th=Math.PI*(1+Math.sqrt(5))*k;
+    const rr=A===1?0:R*Math.cbrt((k+1)/A);
+    const pos=new THREE.Vector3(rr*Math.sin(phi)*Math.cos(th),rr*Math.sin(phi)*Math.sin(th),rr*Math.cos(phi));
+    const m=new THREE.Mesh(sphG,arr[k]==='p'?matP:matN);m.position.copy(pos);
+    m.userData={home:pos.clone(),t:arr[k]};sign(m,arr[k]==='p'?sgP:sgN,.55,.44);nucleus.add(m);nucleons.push(m);
+  }
+  const sh=shellsOf(e.p);
+  sh.forEach((cnt,si)=>{
+    const r=4.2+si*2.9,g=new THREE.Group();
+    g.rotation.set([1.25,.55,-.7,.2][si],[0,.6,-.4,1][si],[0,.3,.8,-.5][si]);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.025,8,160),new THREE.MeshBasicMaterial({color:0x5f7bd6,transparent:true,opacity:.55}));
+    g.add(ring);atom.add(g);
+    const sp={g,r,speed:.55/(si+1)};shells.push(sp);
+    for(let k=0;k<cnt;k++){const m=new THREE.Mesh(eG,matE);g.add(m);
+      const halo=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),new THREE.MeshBasicMaterial({color:0x3fd8ff,transparent:true,opacity:.18}));m.add(halo);sign(m,sgE,.42,.22);
+      electrons.push({m,sp,a:k/cnt*Math.PI*2})}
+  });
+  dist=Math.max(16,10+sh.length*6.2);
+  $('symB').textContent=e.s;$('symN').textContent=e.n+' · العدد الذري '+e.p;
+  $('cP').textContent=e.p;$('cN').textContent=e.nt;$('cE').textContent=e.p;
+  $('cShell').textContent='إلكترونات (−) · التوزيع: '+sh.join('، ');
+  document.querySelectorAll('#els button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+}
+$('els').innerHTML=EL.map((e,i)=>`<button data-i="${i}" title="${e.n}"><span class="ltr">${e.s}</span></button>`).join('');
+$('els').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)build(+b.dataset.i)});
+
+// controls: drag rotate, wheel / pinch zoom
+let rx=.35,ry=.4,vx=0,vy=.0025,drag=false,lx=0,ly=0,zoom=1,pts=new Map(),pd=0;
+stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag=true;lx=e.clientX;ly=e.clientY});
+stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom=Math.min(2.5,Math.max(.45,zoom*pd/d));pd=d;return}
+  if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;ry+=dx*.008;rx+=dy*.008;vy=dx*.0006;vx=dy*.0006});
+const up=e=>{pts.delete(e.pointerId);pd=0;if(!pts.size)drag=false};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(2.5,Math.max(.45,zoom*(e.deltaY>0?1.08:.93)))},{passive:false});
+
+const tog=(id,fn)=>$(id).addEventListener('click',()=>{const b=$(id),v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);fn(v)});
+tog('bLbl',v=>labels=v);
+tog('bOpen',v=>openNuc=v);
+tog('bPause',v=>paused=v);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){paused=true;$('bPause').setAttribute('aria-pressed','true')}
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+
+const v=new THREE.Vector3();
+function place(el,obj,off){
+  if(!labels||!obj){el.style.opacity=0;return}
+  obj.getWorldPosition(v);if(off)v.add(off);v.project(cam);
+  if(v.z>1){el.style.opacity=0;return}
+  const w=stage.clientWidth,h=stage.clientHeight;
+  el.style.left=((v.x*.5+.5)*w)+'px';el.style.top=((-v.y*.5+.5)*h)+'px';el.style.right='auto';el.style.transform='translate(-50%,-50%)';el.style.opacity=1;
+}
+const offUp=new THREE.Vector3(0,.75,0);
+let explode=0,t0=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-t0)/1000);t0=now;
+  if(!drag&&!paused){ry+=vy;rx+=vx;vx*=.96;vy=vy*.98+.0025*.02}
+  atom.rotation.set(rx,ry,0);
+  explode+=((openNuc?1:0)-explode)*.08;
+  nucleons.forEach(m=>{m.position.copy(m.userData.home).multiplyScalar(1+explode*1.6)});
+  const ns=1+explode*1.2;nucleus.scale.setScalar(ns);
+  shells.forEach(s=>s.g.children[0].material.opacity=.55*(1-explode*.6));
+  if(!paused)electrons.forEach(o=>o.a+=dt*o.sp.speed*2.2);
+  electrons.forEach(o=>{o.m.position.set(Math.cos(o.a)*o.sp.r,Math.sin(o.a)*o.sp.r,0);o.m.visible=explode<.6});
+  if(!paused)nucleus.rotation.y+=dt*.15;
+  cam.position.set(0,0,dist*zoom);cam.lookAt(0,0,0);
+  scene.updateMatrixWorld();
+  const cw=new THREE.Vector3(),q=new THREE.Quaternion();
+  signs.forEach(sp=>{const p=sp.parent;p.getWorldPosition(cw);const d=cam.position.clone().sub(cw).normalize();p.getWorldQuaternion(q);d.applyQuaternion(q.invert());const sc=new THREE.Vector3();p.getWorldScale(sc);sp.position.copy(d.multiplyScalar(sp.userData.r));});
+  renderer.render(scene,cam);
+  const R=nucleons.length?nucleons.reduce((m,n)=>Math.max(m,n.position.length()),0)*ns:0;
+  place($('tNuc'),nucleus,new THREE.Vector3(0,-(R+1.1),0).applyQuaternion(atom.quaternion.clone().invert()).applyQuaternion(atom.quaternion));
+  const pM=nucleons.find(n=>n.userData.t==='p'),nM=nucleons.find(n=>n.userData.t==='n');
+  place($('tP'),pM,offUp);place($('tN'),nM,offUp);
+  const e0=electrons[electrons.length-1];place($('tE'),e0&&e0.m.visible?e0.m:null,offUp);
+  if(shells[0]){const ring=shells[0].g;const p=new THREE.Object3D();ring.add(p);p.position.set(-shells[0].r,0,0);place($('tS'),explode<.6?p:null);ring.remove(p)}
+  requestAnimationFrame(loop);
+}
+build(3);requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
