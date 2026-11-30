@@ -118,7 +118,8 @@ function makeRoute(e,full){
   let j;
   if(e.a<0){push(entry(),-1);j=0}
   else{const i=e.a,d=dirOf(i);let delta=d>0?((PI-e.ph)%TAU+TAU)%TAU:((e.ph+PI)%TAU+TAU)%TAU;
-    const K=Math.max(2,Math.ceil(delta/.08));for(let k=0;k<=K;k++)push(opos(i,e.ph+d*delta*k/K),i);j=i+1}
+    let dd=d;if(delta>PI){delta=TAU-delta;dd=-d}   // take the short way round to the side facing the next atom
+    const K=Math.max(2,Math.ceil(delta/.08));for(let k=0;k<=K;k++)push(opos(i,e.ph+dd*delta*k/K),i);j=i+1}
   if(full){for(let m=j;m<A.length;m++){const d=dirOf(m);for(let k=0;k<=40;k++)push(opos(m,d*PI*k/40),m)}push(exitPt(),-2);j=A.length}
   else if(j<A.length){const d=dirOf(j);for(let k=0;k<=20;k++)push(opos(j,d*(PI/2)*k/20),j)}
   else push(exitPt(),-2);
