@@ -320,6 +320,7 @@ input,select,textarea{font-weight:700}
 <button class="tab" type="button" data-t="s3" aria-expanded="false" aria-controls="s3">البندول</button>
 <button class="tab" type="button" data-t="s4" aria-expanded="false" aria-controls="s4">قانون أوم</button>
 <button class="tab" type="button" data-t="s5" aria-expanded="false" aria-controls="s5">تركيب الذرة 3D</button>
+<button class="tab" type="button" data-t="s6" aria-expanded="false" aria-controls="s6">الشحن بالدلك</button>
 </div>
 <div class="card sim" id="s1">
 <h3 class="ct">مسار القذيفة</h3>
@@ -402,6 +403,10 @@ input,select,textarea{font-weight:700}
 <div class="card sim" id="s5" hidden><h3 class="ct">تركيب الذرة (ثلاثي الأبعاد)</h3>
 <p style="margin:0 0 10px;font-size:.9rem">اسحب لتدوير الذرة، وغيّر العنصر من الأزرار، وجرّب «تكبير النواة». <a href="atom.html" target="_blank" rel="noopener">فتح بملء الشاشة ↗</a></p>
 <iframe id="atomf" title="نموذج ثلاثي الأبعاد لتركيب الذرة" data-src="atom.html" style="width:100%;height:640px;border:1px solid var(--line);border-radius:14px;background:#070b1a" loading="lazy"></iframe>
+</div>
+<div class="card sim" id="s6" hidden><h3 class="ct">الشحن بالدلك</h3>
+<p style="margin:0 0 10px;font-size:.9rem">اسحب العصا وادلكها بالصوف، وبعدها قرّبها من قصاصات الورق. غيّر نوع العصا وقارن. <a href="charge.html" target="_blank" rel="noopener">فتح بملء الشاشة ↗</a></p>
+<iframe id="chargef" title="تجربة الشحن بالدلك" data-src="charge.html" style="width:100%;height:760px;border:1px solid var(--line);border-radius:14px;background:#070b1a" loading="lazy"></iframe>
 </div>
 </section>
 
@@ -536,7 +541,7 @@ tabs.forEach(function(b){b.addEventListener('click',function(){
 if(b.getAttribute('aria-expanded')==='true')return;
 tabs.forEach(function(t){t.setAttribute('aria-expanded','false');document.getElementById(t.dataset.t).hidden=true});
 b.setAttribute('aria-expanded','true');document.getElementById(b.dataset.t).hidden=false;
-if(b.dataset.t==='s5'){var af=document.getElementById('atomf');if(af&&!af.getAttribute('src'))af.setAttribute('src',af.dataset.src)}var r={s1:'ang',s2:'hgt'}[b.dataset.t];if(r)document.getElementById(r).dispatchEvent(new Event('input'))})});
+var af=document.querySelector('#'+b.dataset.t+' iframe');if(af&&!af.getAttribute('src'))af.setAttribute('src',af.dataset.src);var r={s1:'ang',s2:'hgt'}[b.dataset.t];if(r)document.getElementById(r).dispatchEvent(new Event('input'))})});
 if(window.QRCode&&/^https?:/.test(location.href)){new QRCode($('qr'),{text:location.href.split('#')[0],width:150,height:150,colorDark:'#0f2742',colorLight:'#ffffff'})}else{$('share').style.display='none'}
 })();
 (function(){
