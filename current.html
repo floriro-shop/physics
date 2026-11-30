@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الإلكترون ينتقل بين الذرات | موقع أفق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: معلم فيزياء يقرّب الصورة حتى يرى الطالب الإلكترون وهو يقفز من ذرة لذرة
+   IDEA: عدسة مكبّرة على صف من ذرات النحاس داخل السلك
+   PICTURE: ذرات كبيرة لكل منها نواة ومستويات وإلكترون خارجي يدور، وإلكترون أصفر يُتابَع وهو ينتقل
+   COLOUR: كحلي ليلي، أحمر للنواة الموجبة، سماوي للإلكترونات، ذهبي للإلكترون المتتبَّع والمصباح
+   TYPE: Tajawal بأربعة أحجام؛ LAYOUT: الذرات أعلى، سطر الشرح والأزرار تحتها، ثم بطاقات الخطوات */
+:root{color-scheme:dark;--bg:#070b1a;--panel:#0f1630;--line:#1f2a52;--ink:#eef1ff;--mute:#9aa4cc;--pos:#ff4d5e;--neg:#3fd8ff;--acc:#ffd166}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+header{padding:22px max(5vw,16px) 6px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--mute)}
+.emb header .back,.emb .note{display:none}.emb header{padding-top:10px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--acc);font-weight:700;text-decoration:none}
+.stage{position:relative;height:min(58vh,480px);min-height:340px;margin:10px max(5vw,16px) 0;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 45%,#16224a 0%,#0a1028 60%,#070b1a 100%)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.say{margin:8px max(5vw,16px) 0;padding:14px 18px;border-radius:14px;background:#13204a;border:1px solid #2a3b7a;font-size:18px;font-weight:700;min-height:58px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px max(5vw,16px) 6px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+#bStep{background:var(--acc);color:#1a1300;border-color:var(--acc);font-size:17px}
+button[aria-pressed=true]{background:#2b9a57;border-color:#2b9a57;color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,.back:focus-visible{outline:3px solid var(--neg);outline-offset:2px}
+.sep{flex:1 1 20px}
+.status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:10px max(5vw,16px)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.box small{display:block;color:var(--mute);font-size:14px}
+.box b{display:block;font-size:22px;line-height:1.3;font-weight:800}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;padding:18px max(5vw,16px)}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.step h2{margin:0 0 6px;font-size:20px;display:flex;gap:10px;align-items:center}
+.step h2 span{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#1a1300;font-size:17px}
+.step p{margin:0;color:#cfd5f2}
+.note{margin:0 max(5vw,16px) 30px;padding:14px 18px;border-radius:14px;background:#121a3a;border:1px dashed var(--line);color:var(--mute);font-size:15px}
+.note b{color:var(--ink)}.neg{color:var(--neg)}.pos{color:var(--pos)}.acc{color:var(--acc)}
+@media(max-width:600px){.status{grid-template-columns:1fr}.say{font-size:16px}.box b{font-size:19px}}
+</style>
+</head>
+<body>
+<script>try{if(top!==self)document.documentElement.classList.add('emb')}catch(e){document.documentElement.classList.add('emb')}</script>
+<header>
+  <div>
+    <h1>كيف تنتقل الكهرباء في السلك؟</h1>
+    <p>كبّرنا السلك حتى نرى الذرات. قبل التيار يدور كل إلكترون حول ذرته، وعند تشغيله ينتقل من ذرة إلى أخرى. تابع الإلكترون الأصفر.</p>
+  </div>
+  <a class="back" href="/">الرجوع لموقع أفق ←</a>
+</header>
+
+<div class="stage" id="stage"></div>
+<div class="say" id="say">كل ذرة نحاس لها إلكترون خارجي واحد ضعيف الارتباط يدور حولها. اضغط "انقل خطوة".</div>
+
+<div class="controls">
+  <button id="bStep">انقل خطوة ←</button>
+  <button id="bAuto" aria-pressed="false">تشغيل مستمر</button>
+  <button id="bStream" aria-pressed="false">سيل من الإلكترونات</button>
+  <button id="bSlow" aria-pressed="false">حركة بطيئة</button>
+  <button id="bPath" aria-pressed="true">إظهار المسار</button>
+  <span class="sep"></span>
+  <button id="bReset">إعادة</button>
+</div>
+
+<div class="status">
+  <div class="box"><small>مكان الإلكترون الأصفر</small><b class="acc" id="sY">يدور حول الذرة 1</b></div>
+  <div class="box"><small>شحنة الذرات</small><b id="sQ">كل الذرات متعادلة</b></div>
+</div>
+
+<div class="steps">
+  <div class="step"><h2><span>1</span>الإلكترون الخارجي</h2><p>ذرة النحاس فيها 29 بروتونًا و29 إلكترونًا. الإلكترونات الداخلية مرتبطة بقوة، أما الإلكترون الخارجي الوحيد فارتباطه ضعيف.</p></div>
+  <div class="step"><h2><span>2</span>البطارية تدفع</h2><p>يدخل إلكترون من <b class="neg">القطب السالب</b> فيدفع الإلكترون الخارجي للذرة الأولى، فيتركها ويمشي على المدار حتى يصل إلى مدار الذرة التالية.</p></div>
+  <div class="step"><h2><span>3</span>أيون ثم متعادلة</h2><p>الذرة التي تفقد إلكترونها تصبح لحظيًا <b class="pos">أيونًا موجبًا</b>، ثم تستقبل إلكترونًا من جارتها فتعود <b>متعادلة</b>.</p></div>
+  <div class="step"><h2><span>4</span>إلى المصباح</h2><p>تتكرر العملية على طول السلك، فيخرج إلكترون من آخر ذرة إلى المصباح ويمر التيار، بينما يتقدم كل إلكترون ذرة واحدة فقط في كل خطوة.</p></div>
+</div>
+
+<p class="note"><b>ملاحظة للشرح:</b> هذا تبسيط للتوضيح؛ في الواقع الإلكترونات الحرة في الفلز لا تنتمي لذرة محددة، بل تتحرك كسحابة بين الأيونات، والنواة أصغر بكثير مما في الرسم.</p>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const stage=$('stage'),cv=document.createElement('canvas');stage.prepend(cv);const ctx=cv.getContext('2d');
+let W=0,H=0,A=[],R=60,Y=0,side=70,guide=[],els=[],busy=false,auto=false,slow=false,showPath=true,T=0,flash=0,yellowGone=false,stream=false,spawnT=0,LA=200;
+const say=t=>{$('say').textContent=t};
+const PI=Math.PI,TAU=PI*2;
+const dirOf=i=>i%2===0?1:-1;               // even atoms: electron goes round the bottom first, odd atoms: over the top
+const omega=()=>slow?1.3:2.8;              // angular speed (rad/s)
+const opos=(i,ph)=>({x:A[i].x+Math.cos(ph)*R,y:A[i].y+Math.sin(ph)*R*.92});
+function entry(){return{x:W-side*.45,y:Y}}
+function exitPt(){return{x:side*.45,y:Y}}
+
+function build(){
+  const dpr=Math.min(devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  side=Math.max(70,W*.1);const usable=W-side*2;
+  const n=Math.max(3,Math.min(6,Math.floor(usable/150)));R=Math.min(84,usable/n/2-6,H*.22);
+  Y=H*.5;A=[];for(let i=0;i<n;i++)A.push({x:W-side-(usable/n)*(i+.5),y:Y}); // atom 1 next to the negative terminal
+  guide=[];const en=entry();guide.push([en.x,en.y]);
+  A.forEach((a,i)=>{for(let k=0;k<=40;k++){const p=opos(i,dirOf(i)*PI*k/40);guide.push([p.x,p.y])}});
+  const ex=exitPt();guide.push([ex.x,ex.y]);
+  {let c=0;const mid=i=>1+i*41+20;for(let k=mid(0)+1;k<=mid(1);k++)c+=Math.hypot(guide[k][0]-guide[k-1][0],guide[k][1]-guide[k-1][1]);LA=c}
+  reset();
+}
+function reset(){
+  busy=false;flash=0;yellowGone=false;stream=false;syncStream();
+  els=A.map((a,i)=>({a:i,ph:Math.random()*TAU,mode:'orbit',track:i===0,trail:[]}));
+  ui();say('قبل تشغيل التيار: كل إلكترون خارجي يدور حول ذرته. اضغط "انقل خطوة" وتابع الإلكترون الأصفر.');
+}
+// build the route an electron follows: finish its way round its own atom to the far (left) side,
+// then cross to the next atom and go half way round it (under / over, like the wavy path)
+function makeRoute(e,full){
+  const pts=[],tags=[];const push=(p,t)=>{pts.push([p.x,p.y]);tags.push(t)};
+  let j;
+  if(e.a<0){push(entry(),-1);j=0}
+  else{const i=e.a,d=dirOf(i);let delta=d>0?((PI-e.ph)%TAU+TAU)%TAU:((e.ph+PI)%TAU+TAU)%TAU;
+    const K=Math.max(2,Math.ceil(delta/.08));for(let k=0;k<=K;k++)push(opos(i,e.ph+d*delta*k/K),i);j=i+1}
+  if(full){for(let m=j;m<A.length;m++){const d=dirOf(m);for(let k=0;k<=40;k++)push(opos(m,d*PI*k/40),m)}push(exitPt(),-2);j=A.length}
+  else if(j<A.length){const d=dirOf(j);for(let k=0;k<=20;k++)push(opos(j,d*(PI/2)*k/20),j)}
+  else push(exitPt(),-2);
+  const cum=[0];for(let k=1;k<pts.length;k++)cum.push(cum[k-1]+Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]));
+  return{pts,tags,cum,len:cum[cum.length-1],to:j};
+}
+function routeAt(r,s){s=Math.max(0,Math.min(r.len,s));let k=1;while(k<r.cum.length-1&&r.cum[k]<s)k++;
+  const f=(s-r.cum[k-1])/((r.cum[k]-r.cum[k-1])||1);return{x:r.pts[k-1][0]+(r.pts[k][0]-r.pts[k-1][0])*f,y:r.pts[k-1][1]+(r.pts[k][1]-r.pts[k-1][1])*f,tag:r.tags[k]}}
+
+function doStep(){
+  if(busy)return;busy=true;
+  for(const e of els){e.route=makeRoute(e);e.s=0;e.mode='route';if(e.track&&e.trail.length)e.trail.push(null)}
+  const ne={a:-1,ph:0,track:yellowGone,trail:[]};yellowGone=false;ne.route=makeRoute(ne);ne.s=0;ne.mode='route';els.push(ne);
+  if(!auto){const yy=els.find(e=>e.track);
+    say(yy.a<0?'دخل إلكترون جديد من القطب السالب، وهو الآن الإلكترون الأصفر.':yy.route.to>=A.length?`الإلكترون الأصفر يكمل دورانه حول الذرة ${A.length} ثم يغادرها نحو المصباح.`:`الإلكترون الأصفر يكمل دورانه حول الذرة ${yy.a+1} حتى يصل لجهتها البعيدة، ثم ينتقل إلى مدار الذرة ${yy.a+2}.`)}
+}
+function arrive(e){
+  if(e.route.to>=A.length){e.gone=true;flash=1;if(e.track)yellowGone=true;return}
+  e.a=e.route.to;e.ph=dirOf(e.a)*PI/2;e.mode='orbit';e.route=null;   // keeps spinning round its new atom straight away
+  if(stream){e.route=makeRoute(e,true);e.s=0;e.mode='route'}
+}
+function finish(){
+  busy=false;
+  if(!auto){const yy=els.find(e=>e.track);say(yy?`وصل الإلكترون الأصفر إلى الذرة ${yy.a+1} وصار يدور حولها، وكل ذرة عادت متعادلة.`:'وصل الإلكترون الأصفر إلى المصباح! اضغط مرة ثانية وتابع الإلكترون الجديد من البداية.')}
+  if(auto&&!stream)doStep();
+}
+function startStream(){
+  stream=true;auto=false;$('bAuto').setAttribute('aria-pressed','false');busy=false;spawnT=0;
+  for(const e of els){if(e.mode==='orbit'){e.route=makeRoute(e,true);e.s=0;e.mode='route';if(e.track&&e.trail.length)e.trail.push(null)}else if(e.route.to<A.length){/* finishing a step: it joins the stream when it arrives */}}
+  syncStream();say('سيل من الإلكترونات: تدخل إلكترونات باستمرار من القطب السالب وتمشي على مدارات الذرات واحدًا خلف الآخر، فيبقى المصباح مضيئًا.');
+}
+function stopStream(){
+  stream=false;const lastA=A[A.length-1];const keep=[],perAtom=A.map(()=>null);
+  for(const e of els){
+    if(e.mode==='orbit'){if(!perAtom[e.a])perAtom[e.a]=e;continue}
+    const p=routeAt(e.route,e.s);
+    if(p.x<lastA.x-R){keep.push(e);continue}           // already leaving towards the bulb
+    let best=-1;A.forEach((a,i)=>{if(p.x<=a.x+R+1&&(best<0||a.x<A[best].x))best=i});
+    if(best<0||perAtom[best])continue;                 // still inside the battery side, or atom already has one
+    e.a=best;e.ph=Math.atan2((p.y-A[best].y)/.92,p.x-A[best].x);e.mode='orbit';e.route=null;perAtom[best]=e;
+  }
+  let hadTrack=els.some(e=>e.track);
+  els=keep.concat(perAtom.filter(Boolean));
+  perAtom.forEach((e,i)=>{if(!e)els.push({a:i,ph:0,mode:'orbit',trail:[]})});
+  if(hadTrack&&!els.some(e=>e.track)){const e=els.find(x=>x.mode==='orbit');if(e){e.track=true;e.trail=[]}}
+  busy=els.some(e=>e.mode==='route');
+  syncStream();say('توقف السيل: كل إلكترون رجع يدور حول ذرته، وانطفأ المصباح.');
+}
+function syncStream(){const b=$('bStream');if(!b)return;b.setAttribute('aria-pressed',stream);b.textContent=stream?'إيقاف السيل':'سيل من الإلكترونات';$('bStep').disabled=stream;$('bAuto').disabled=stream}
+function posOf(e){if(e.mode==='orbit'){const p=opos(e.a,e.ph);p.tag=e.a;return p}return routeAt(e.route,e.s)}
+function ionSet(){const have=new Set();for(const e of els){const p=posOf(e);if(p.tag>=0)have.add(p.tag)}return have}
+function ui(){
+  const yy=els.find(e=>e.track);let t='وصل إلى المصباح';
+  if(yy){if(yy.mode==='orbit')t=`يدور حول الذرة ${yy.a+1}`;else{const p=posOf(yy);
+    t=p.tag===-1?'يدخل من القطب السالب':p.tag===-2?'يتجه إلى المصباح':p.tag===yy.a?`يكمل دورانه حول الذرة ${yy.a+1}`:`ينتقل إلى مدار الذرة ${p.tag+1}`}}
+  $('sY').textContent=stream?(yy?t+' (سيل مستمر)':'خرج إلى المصباح، وتابع الإلكترون الأصفر الجديد'):t;
+  const have=ionSet(),ions=A.map((a,i)=>i).filter(i=>!have.has(i));
+  $('sQ').textContent=ions.length?`أيون موجب لحظيًا: الذرة ${ions.map(i=>i+1).join('، ')}`:'كل الذرات متعادلة';$('sQ').className=ions.length?'pos':'';
+}
+
+function step(dt){
+  T+=dt;const v=omega()*R;
+  for(const e of els){
+    if(e.mode==='orbit'){e.ph+=dirOf(e.a)*omega()*dt}
+    else{e.s=Math.min(e.route.len,e.s+v*dt);
+      if(e.track){const p=routeAt(e.route,e.s),tr=e.trail;const lt=tr[tr.length-1];if(!lt||Math.hypot(lt[0]-p.x,lt[1]-p.y)>3)tr.push([p.x,p.y]);if(tr.length>500)tr.shift();if(tr[0]===null)tr.shift()}}
+  }
+  if(stream){spawnT-=dt;if(spawnT<=0){spawnT+=LA/2/v;const ne={a:-1,ph:0,trail:[],track:yellowGone};yellowGone=false;ne.route=makeRoute(ne,true);ne.s=0;ne.mode='route';els.push(ne)}}
+  for(const e of els)if(e.mode==='route'&&e.s>=e.route.len)arrive(e);
+  els=els.filter(e=>!e.gone);
+  if(busy&&!stream&&els.every(e=>e.mode==='orbit'))finish();
+  flash=Math.max(stream?1:auto?.7:0,flash-dt*1.2);
+}
+
+function txt(s,x,y,c,sz,w=700){ctx.fillStyle=c;ctx.font=`${w} ${sz}px Tajawal,Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y)}
+function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,6.3);ctx.fill()}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='rgba(122,62,29,.22)';ctx.fillRect(0,Y-R*1.5,W,R*3);
+  ctx.strokeStyle='rgba(200,116,58,.35)';ctx.lineWidth=2;ctx.strokeRect(-2,Y-R*1.5,W+4,R*3);
+  txt('داخل سلك النحاس (مكبّر جدًا)',W/2,Y-R*1.5-16,'#cfd5f2',15);
+  const en=entry(),ex=exitPt();
+  ctx.fillStyle='#0e1a3d';ctx.fillRect(en.x-22,Y-40,44,80);txt('−',en.x,Y-2,'#5fe0ff',34,800);txt('القطب السالب',Math.min(W-50,en.x),Y+58,'#5fe0ff',13);
+  if(flash>.02){const rg=ctx.createRadialGradient(ex.x,ex.y-50,4,ex.x,ex.y-50,30+flash*90);rg.addColorStop(0,`rgba(255,220,120,${.8*flash})`);rg.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(ex.x,ex.y-50,30+flash*90,0,6.3);ctx.fill()}
+  ctx.fillStyle=flash>.02?`rgba(255,235,160,${.3+.65*flash})`:'rgba(200,215,255,.14)';ctx.strokeStyle='rgba(220,230,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ex.x,ex.y-50,20,0,6.3);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#8b93b3';ctx.fillRect(ex.x-9,ex.y-33,18,10);ctx.strokeStyle='#8b93b3';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ex.x,ex.y-23);ctx.lineTo(ex.x,ex.y);ctx.stroke();
+  txt('المصباح',ex.x,ex.y-86,'#cfd5f2',14);
+  const have=ionSet();
+  A.forEach((a,i)=>{
+    const ion=!have.has(i);
+    if(ion){const rg=ctx.createRadialGradient(a.x,a.y,4,a.x,a.y,R*.75);rg.addColorStop(0,'rgba(255,77,94,.4)');rg.addColorStop(1,'rgba(255,77,94,0)');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(a.x,a.y,R*.75,0,6.3);ctx.fill()}
+    for(const [rr,n] of [[.32,2],[.5,8],[.68,18]]){ctx.strokeStyle='rgba(150,170,230,.22)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(a.x,a.y,R*rr,R*rr*.92,0,0,6.3);ctx.stroke();
+      for(let j=0;j<n;j++){const t=j/n*6.28+T*(.2/rr);dot(a.x+Math.cos(t)*R*rr,a.y+Math.sin(t)*R*rr*.92,1.8,'rgba(63,216,255,.55)')}}
+    ctx.setLineDash([5,5]);ctx.strokeStyle='rgba(63,216,255,.45)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(a.x,a.y,R,R*.92,0,0,6.3);ctx.stroke();ctx.setLineDash([]);
+    const ng=ctx.createRadialGradient(a.x-4,a.y-4,2,a.x,a.y,R*.2);ng.addColorStop(0,'#ff8a96');ng.addColorStop(1,'#c0182c');ctx.fillStyle=ng;ctx.beginPath();ctx.arc(a.x,a.y,R*.2,0,6.3);ctx.fill();
+    txt('+',a.x,a.y+1,'#fff',Math.max(14,R*.24),800);
+    const ly=a.y+(i%2===0?-1:1)*R*1.22;
+    txt('ذرة '+(i+1),a.x,ly,'#cfd5f2',14);
+    txt(ion?'أيون موجب (+)':'متعادلة',a.x,ly+18,ion?'#ff6b7a':'#8f99c4',13,ion?800:500);
+  });
+  if(showPath){ctx.strokeStyle='rgba(255,209,102,.22)';ctx.lineWidth=3;ctx.setLineDash([2,7]);ctx.beginPath();guide.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();ctx.setLineDash([])}
+  const yy=els.find(e=>e.track);
+  if(yy&&yy.trail.length>1){ctx.strokeStyle='rgba(255,209,102,.85)';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();let pen=false;yy.trail.forEach(q=>{if(!q){pen=false;return}pen?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);pen=true});ctx.stroke()}
+  for(const e of els){const p=posOf(e);
+    if(e.track)dot(p.x,p.y,15,'rgba(255,209,102,.3)');
+    dot(p.x,p.y,e.track?8:6.5,e.track?'#ffd166':'#3fd8ff');
+    txt('−',p.x,p.y,e.track?'#3a2800':'#03283a',e.track?16:13,800);
+    if(e.track)txt('الإلكترون الأصفر',p.x,p.y+(p.y>Y?26:-24),'#ffd166',13);
+  }
+}
+
+$('bStep').addEventListener('click',doStep);
+$('bAuto').addEventListener('click',()=>{auto=!auto;$('bAuto').setAttribute('aria-pressed',auto);if(auto){say('تشغيل مستمر: كل إلكترون يكمل دورانه حول ذرته ثم ينتقل إلى الذرة التالية، وهكذا باستمرار.');if(!busy)doStep()}});
+$('bSlow').addEventListener('click',()=>{slow=!slow;$('bSlow').setAttribute('aria-pressed',slow)});
+$('bStream').addEventListener('click',()=>{stream?stopStream():startStream()});
+$('bPath').addEventListener('click',()=>{showPath=!showPath;$('bPath').setAttribute('aria-pressed',showPath)});
+$('bReset').addEventListener('click',()=>{auto=false;$('bAuto').setAttribute('aria-pressed','false');reset()});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){slow=true;$('bSlow').setAttribute('aria-pressed','true')}
+
+const ro=new ResizeObserver(build);ro.observe(stage);build();
+let last=performance.now();
+function loop(t){const dt=Math.min(.033,(t-last)/1000);last=t;step(dt);ui();draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
