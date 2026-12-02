@@ -18,7 +18,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,"Segoe
 header{padding:22px max(5vw,16px) 6px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px}
 h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
 header p{margin:4px 0 0;color:var(--mute)}
-.emb header .back,.emb .note{display:none}.emb header{padding-top:10px}
 .back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--acc);font-weight:700;text-decoration:none}
 .stage{position:relative;height:min(64vh,560px);min-height:380px;margin:10px max(5vw,16px) 0;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 30%,#18244d 0%,#0b1230 60%,#070b1a 100%);touch-action:none}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -47,7 +46,6 @@ button:focus-visible,.back:focus-visible{outline:3px solid var(--neg);outline-of
 </style>
 </head>
 <body>
-<script>try{if(top!==self)document.documentElement.classList.add('emb')}catch(e){document.documentElement.classList.add('emb')}</script>
 <header>
   <div>
     <h1>الشحن بالدلك</h1>
@@ -80,7 +78,7 @@ button:focus-visible,.back:focus-visible{outline:3px solid var(--neg);outline-of
   <div class="step"><h2><span>4</span>التجاذب</h2><p>الشحنات المخالفة أقرب للعصا، فقوة التجاذب أكبر من التنافر، فترتفع القصاصات وتلتصق بالعصا.</p></div>
 </div>
 
-<p class="note" id="note"><b>ملاحظة للشرح:</b> الخشب لا يحتفظ بالشحنة جيدًا لأنه يمتص الرطوبة فتتسرّب الشحنة منه، لذلك تنجح التجربة أكثر بمسطرة بلاستيك أو قضيب أبونيت مع الصوف، أو قضيب زجاج مع الحرير. جرّب الأنواع الثلاثة وقارن.</p>
+<p class="note" id="note"><b>ملاحظة للشرح:</b> الخشب لا يحتفظ بالشحنة جيدًا لأنه يمتص الرطوبة فتتسرّب الشحنة منه، لذلك تنجح التجربة أكثر بمسطرة بلاستيك أو قضيب أبونيت مع الصوف، أو قضيب زجاج مع الحرير. جرّب الأنواع الثلاثة وقارن.<br><b>لاحظ:</b> القصاصات لا تنجذب إلا إذا اقتربت العصا منها كثيرًا، وبعضها يسقط بعد لحظات من التصاقه، لأنه يكتسب من العصا شحنة من النوع نفسه عند التلامس فيتنافر معها.</p>
 
 <script>
 {
@@ -110,7 +108,8 @@ function resetBits(){
   for(let i=0;i<26;i++){const s=8+Math.random()*8;
     bits.push({x:W*(.52+Math.random()*.42),y:TY-s/2,vx:0,vy:0,s,a:Math.random()*3.14,va:0,c:cols[i%5],st:'rest',ox:0,oy:0})}
 }
-function nearest(px,py){const x0=rod.x-rod.L/2,x1=rod.x+rod.L/2;const nx=Math.min(Math.max(px,x0),x1);return{nx,ny:rod.y,d:Math.hypot(px-nx,py-rod.y)}}
+function nearest(px,py){const x0=rod.x-rod.L/2,x1=rod.x+rod.L/2-52;   // the handle part is not charged
+const nx=Math.min(Math.max(px,x0),x1);return{nx,ny:rod.y,d:Math.hypot(px-nx,py-rod.y)}}
 function onRod(px,py){return Math.abs(py-rod.y)<rod.r+18&&px>rod.x-rod.L/2-18&&px<rod.x+rod.L/2+18}
 function overWool(){return rod.y+rod.r>=wool.y-4&&rod.y-rod.r<=wool.y+wool.h&&rod.x+rod.L/2>wool.x&&rod.x-rod.L/2<wool.x+wool.w}
 
@@ -125,8 +124,8 @@ const rel=()=>{grab=null;cv.style.cursor='default'};
 cv.addEventListener('pointerup',rel);cv.addEventListener('pointercancel',rel);
 
 function rub(dist){
-  const m=MATS[mat];const before=q;q=Math.min(1,q+dist*.0011*m.eff);moved+=dist;
-  if(!hintGone&&moved>200){hintGone=true;$('hint').textContent='الآن قرّب العصا من قصاصات الورق'}
+  const m=MATS[mat];const before=q;q=Math.min(1,q+dist*.0025*m.eff);moved+=dist;
+  if(!hintGone&&moved>200){hintGone=true;$('hint').textContent='الآن قرّب العصا ببطء فوق قصاصات الورق حتى تقترب منها كثيرًا'}
   if(q>before&&Math.random()<Math.min(.9,dist*.05)){
     const w={x:wool.x+Math.random()*wool.w,y:wool.y+Math.random()*wool.h};
     const r={x:Math.min(Math.max(w.x,rod.x-rod.L/2+8),rod.x+rod.L/2-8)+(Math.random()-.5)*30,y:rod.y};
@@ -140,7 +139,14 @@ function setMat(i){mat=i;q=0;flows=[];dropAll();
   $('clothName').textContent='شحنة '+MATS[i].cloth;$('rodName').textContent='شحنة '+MATS[i].n;
   if(!hintGone)$('hint').textContent='اسحب العصا وادلكها ب'+MATS[i].cloth+' ذهابًا وإيابًا';}
 $('mats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMat(+b.dataset.i)});
-function dropAll(){bits.forEach(b=>{if(b.st!=='rest'){b.st='fall';b.vx=(Math.random()-.5)*40;b.vy=0}})}
+function findSpot(ox,sz){
+  const taken=bits.filter(o=>o.st==='stuck'||o.st==='lift');
+  for(const shift of[0,7,-7,14,-14,21,-21]){const x=Math.min(Math.max(ox+shift,-rod.L/2+6),rod.L/2-56);
+    for(let k=0;k<3;k++){const y=rod.r*(.15+Math.random()*.85);   // on the rod's surface, mostly its lower half
+      if(!taken.some(o=>Math.abs(o.ox-x)<(o.s+sz)*.36&&Math.abs(o.oy-y)<(o.s+sz)*.36))return{ox:x,oy:y,lv:0}}}
+  return null}
+function release(b,jump){b.st='fall';b.vy=jump?-60:0;b.vx=(Math.random()-.5)*(jump?120:30);b.cool=jump?2:0.6}
+function dropAll(){bits.forEach(b=>{if(b.st!=='rest')release(b)})}
 $('bGround').addEventListener('click',()=>{q=0;dropAll()});
 $('bReset').addEventListener('click',()=>{q=0;resetBits()});
 
@@ -157,20 +163,31 @@ function ui(){
 
 function step(dt){
   const m=MATS[mat];q*=Math.exp(-dt/m.decay);if(q<.004)q=0;
-  const cap=Math.floor(q*14);let stuck=bits.filter(b=>b.st==='stuck').length;
-  if(stuck>cap){for(const b of bits){if(stuck<=cap)break;if(b.st==='stuck'){b.st='fall';b.vy=0;b.vx=(Math.random()-.5)*30;stuck--}}}
+  // a well-charged rod picks up many bits; they stick on the rod's surface
+  const R=q>0?28+80*q:0,cap=Math.floor(q*40);let stuck=bits.filter(b=>b.st==='stuck').length;
+  if(stuck>cap){for(const b of bits){if(stuck<=cap)break;if(b.st==='stuck'){release(b);stuck--}}}
+  const x0=rod.x-rod.L/2+6,x1=rod.x+rod.L/2-56;   // charged part only (not the handle)
   for(const b of bits){
-    if(b.st==='stuck'){b.x=rod.x+b.ox;b.y=rod.y+b.oy;continue}
-    const n=nearest(b.x,b.y),d=Math.max(0,n.d-rod.r),acc=KF*q/((d+10)**2);
-    const canLift=q>0&&stuck<cap&&acc>G&&b.y>rod.y;
-    if(b.st==='rest'){if(canLift){b.st='fly'}else continue}
-    let ax=0,ay=G;
-    if(b.st==='fly'){if(!canLift&&acc<G){b.st='fall'}else{const ux=(n.nx-b.x)/(n.d||1),uy=(n.ny-b.y)/(n.d||1);ax+=ux*acc;ay+=uy*acc}}
-    b.vx=(b.vx+ax*dt)*.96;b.vy=(b.vy+ay*dt)*.96;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;b.va=b.vx*.02;
-    if(b.st==='fly'&&nearest(b.x,b.y).d<=rod.r+b.s*.4&&stuck<cap){b.st='stuck';stuck++;
-      b.ox=Math.min(Math.max(b.x-rod.x,-rod.L/2+4),rod.L/2-4);b.oy=(b.y>rod.y?1:-1)*(rod.r+b.s*.35)}
-    if(b.y>TY-b.s/2){b.y=TY-b.s/2;b.vy=0;b.vx*=.5;if(b.st==='fall')b.st='rest'}
-    b.x=Math.min(Math.max(b.x,b.s),W-b.s);
+    b.cool=Math.max(0,(b.cool||0)-dt);
+    if(b.st==='stuck'){b.x=rod.x+b.ox;b.y=rod.y+b.oy;b.life-=dt;
+      if(b.life<=0){release(b,true);stuck--;} // a bit drops → those hanging under it drop too
+      continue}
+    const tx=Math.min(Math.max(b.x,x0),x1),dist=Math.hypot(b.x-tx,b.y-(rod.y+rod.r));
+    b.wob=(q>0&&b.st==='rest'&&b.cool<=0&&rod.y<b.y&&dist<R*1.6)?Math.min(1,Math.max(0,1-(dist-R)/(R*.6))):0;
+    if(b.st==='rest'){
+      if(q>0&&b.cool<=0&&stuck<cap&&rod.y<b.y&&dist<R){const spot=findSpot(tx-rod.x,b.s);if(spot){b.st='lift';b.ox=spot.ox;b.oy=spot.oy;b.lv=spot.lv;b.tmp=true;stuck++}}
+      continue}
+    if(b.st==='lift'){
+      const gx=rod.x+b.ox,gy=rod.y+b.oy,dx=gx-b.x,dy=gy-b.y,dd=Math.hypot(dx,dy);
+      if(q<=0||dd>R*1.6+40){b.st='fall';b.vy=0;b.vx=0;b.tmp=false;continue}
+      const sp=(220+380*q)*dt;
+      if(dd<=sp){b.st='stuck';b.tmp=false;b.life=Math.random()<.15?3+Math.random()*6:1e9;b.x=gx;b.y=gy}
+      else{b.x+=dx/dd*sp;b.y+=dy/dd*sp;b.a+=(Math.random()-.5)*.2}
+      continue}
+    if(b.st==='fall'){   // paper falls slowly and flutters
+      b.vy=Math.min(b.vy+G*dt,190);b.t=(b.t||0)+dt;b.x+=(b.vx+Math.sin(b.t*7+b.s)*40)*dt;b.y+=b.vy*dt;b.a+=Math.sin(b.t*5)*dt*3;
+      if(b.y>=TY-b.s/2){b.y=TY-b.s/2;b.st='rest';b.vy=0}
+      b.x=Math.min(Math.max(b.x,b.s),W-b.s)}
   }
   flows=flows.filter(f=>(f.t+=dt*1.8)<1);
 }
@@ -191,14 +208,15 @@ function draw(){
   ctx.fillStyle='#eef1ff';ctx.font='700 15px Tajawal,Arial';ctx.textAlign='center';ctx.fillText(m.cloth,wool.x+wool.w/2,wool.y-10);
   const cn=Math.round(q*14),cs=-m.sign;
   for(let i=0;i<cn;i++){const p=clothSpots[i];sign(wool.x+p.u*wool.w,wool.y+p.v*wool.h,cs>0?'+':'−',cs>0?'#c2102a':'#0b6f95',18)}
-  // bits
-  for(const b of bits){
-    ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);ctx.fillStyle=b.c;ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=3;ctx.shadowOffsetY=1;
+  // bits (loose ones first; stuck ones are drawn on top of the rod later)
+  const drawBit=b=>{
+    const wb=b.wob||0,tt=performance.now()/1000;ctx.save();ctx.translate(b.x,b.y-wb*3);ctx.rotate(b.a+wb*Math.sin(tt*28+b.s)*.35);ctx.fillStyle=b.c;ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=3;ctx.shadowOffsetY=1;
     ctx.beginPath();ctx.moveTo(-b.s/2,-b.s*.35);ctx.lineTo(b.s*.45,-b.s*.45);ctx.lineTo(b.s/2,b.s*.35);ctx.lineTo(-b.s*.4,b.s*.45);ctx.closePath();ctx.fill();ctx.restore();
     const n=nearest(b.x,b.y);
-    if(q>.05&&n.d<170&&b.st!=='stuck'){const ux=(n.nx-b.x)/(n.d||1),uy=(n.ny-b.y)/(n.d||1),rs=m.sign;
+    if(q>.05&&n.d<(28+80*q)*1.6+rod.r&&b.st!=='stuck'){const ux=(n.nx-b.x)/(n.d||1),uy=(n.ny-b.y)/(n.d||1),rs=m.sign;
       const o=b.s*.5+5;sign(b.x+ux*o,b.y+uy*o,rs<0?'+':'−',rs<0?'#ff6b7a':'#5fe0ff',13);sign(b.x-ux*o,b.y-uy*o,rs<0?'−':'+',rs<0?'#5fe0ff':'#ff6b7a',13)}
-  }
+  };
+  bits.filter(b=>b.st!=='stuck').forEach(drawBit);
   // rod
   const x0=rod.x-rod.L/2,y0=rod.y-rod.r,h=rod.r*2;
   ctx.save();ctx.shadowColor=q>.05?(m.sign<0?'rgba(63,216,255,.55)':'rgba(255,77,94,.55)'):'rgba(0,0,0,.5)';ctx.shadowBlur=q>.05?10+q*24:12;ctx.shadowOffsetY=q>.05?0:6;
@@ -212,6 +230,7 @@ function draw(){
   // grip
   ctx.fillStyle='#2b3566';roundRect(x0+rod.L-46,y0-3,46,h+6,8);ctx.fill();ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(x0+rod.L-40,y0,34,3);
   const rn=Math.round(q*12);for(let i=0;i<rn;i++){const xx=x0+14+(i+.5)*(rod.L-66)/12;sign(xx,rod.y,m.sign<0?'−':'+',m.sign<0?'#04364a':'#7a0012',20)}
+  bits.filter(b=>b.st==='stuck').forEach(drawBit);
   // electrons flying
   for(const f of flows){const t=f.t,e=t*t*(3-2*t),x=f.a.x+(f.b.x-f.a.x)*e,y=f.a.y+(f.b.y-f.a.y)*e-Math.sin(t*Math.PI)*26;
     ctx.fillStyle='rgba(63,216,255,.25)';ctx.beginPath();ctx.arc(x,y,10,0,6.3);ctx.fill();
