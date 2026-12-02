@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الشحن بالتوصيل والحث | موقع أفق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: معلم ثانوي يشرح الفرق بين طريقتين بخطوات قصيرة وواضحة
+   IDEA: كشّاف كهربائي على طاولة المختبر، وعصا مشحونة يحركها الطالب، وسلك تأريض
+   PICTURE: كشّاف كبير بورقتين تنفرجان، وإلكترونات تنتقل بين العصا والكشاف والأرض
+   COLOUR: كحلي ليلي، ذهبي للفلز، سماوي للسالب، أحمر للموجب، أخضر للأرض
+   TYPE: Tajawal بأربعة أحجام؛ LAYOUT: اختيار الطريقة والخطوات، المشهد والأزرار، ثم جدول المقارنة */
+:root{color-scheme:dark;--bg:#070b1a;--panel:#0f1630;--line:#1f2a52;--ink:#eef1ff;--mute:#9aa4cc;--neg:#3fd8ff;--pos:#ff4d5e;--acc:#ffd166;--ok:#2fbf71}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+header{padding:22px max(5vw,16px) 6px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--mute)}
+.emb header .back{display:none}.emb header{padding-top:10px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--acc);font-weight:700;text-decoration:none}
+h2{font-size:24px;margin:28px max(5vw,16px) 10px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px max(5vw,16px) 0}
+.mode{min-height:64px;font-size:20px;border-radius:16px}
+.mode[aria-pressed=true]{background:var(--acc);color:#1a1300;border-color:var(--acc)}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;margin:12px max(5vw,16px) 0}
+.card{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 40% 30%,#16224a 0%,#0a1028 65%,#070b1a 100%)}
+.scene{height:min(64vh,540px);min-height:380px;touch-action:none}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.side{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.panel h3{margin:0 0 10px;font-size:20px}
+ol.list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ol.list li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#0b1128;border:2px solid var(--line);color:var(--mute);font-weight:700}
+ol.list li span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1a2347}
+ol.list li.now{border-color:var(--acc);color:var(--ink)}ol.list li.now span{background:var(--acc);color:#1a1300}
+ol.list li.done{border-color:#1f7a4c;color:#9dffc8}ol.list li.done span{background:var(--ok);color:#04140b}
+button{font:inherit;font-weight:800;min-height:48px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:#141d40;color:var(--ink);cursor:pointer}
+button.next{background:var(--acc);color:#1a1300;border-color:var(--acc);width:100%;font-size:19px;margin-top:10px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,.back:focus-visible{outline:3px solid var(--neg);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools button{flex:1 1 140px}
+#bGround[aria-pressed=true]{background:#1f7a4c;border-color:var(--ok)}
+.explain{padding:14px 16px;border-radius:14px;background:#13204a;border:2px solid #2a3b7a;font-size:18px;font-weight:700;min-height:96px}
+.state{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sbox{background:#0b1128;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sbox small{display:block;color:var(--mute);font-size:14px}
+.sbox b{font-size:21px}
+.neg{color:var(--neg)}.pos{color:var(--pos)}.zero{color:var(--mute)}
+.tablewrap{overflow-x:auto;margin:0 max(5vw,16px)}
+table{width:100%;border-collapse:collapse;font-size:17px;min-width:560px}
+th,td{padding:12px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mute);font-weight:700}
+thead th:nth-child(2){color:var(--acc)}thead th:nth-child(3){color:#c9a6ff}
+td:first-child{font-weight:800}
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;padding:0 max(5vw,16px) 30px}
+.idea{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.idea h3{margin:0 0 6px;font-size:20px}
+.idea p{margin:0;color:#cfd5f2}
+@media(max-width:860px){.main{grid-template-columns:1fr}.scene{height:52vh}.mode{font-size:17px}}
+</style>
+</head>
+<body>
+<script>try{if(top!==self)document.documentElement.classList.add('emb')}catch(e){document.documentElement.classList.add('emb')}</script>
+<header>
+  <div>
+    <h1>الشحن بالتوصيل والشحن بالحث</h1>
+    <p>اختر الطريقة، ثم اضغط "الخطوة التالية" أو اسحب العصا بنفسك وراقب الإلكترونات وورقتي الكشّاف.</p>
+  </div>
+  <a class="back" href="/">الرجوع لموقع أفق ←</a>
+</header>
+
+<div class="modes" role="group" aria-label="طريقة الشحن">
+  <button class="mode" id="mCond" aria-pressed="true">الشحن بالتوصيل (باللمس)</button>
+  <button class="mode" id="mInd" aria-pressed="false">الشحن بالحث (بدون لمس)</button>
+</div>
+
+<div class="main">
+  <div class="card scene" id="sceneBox"><canvas id="scene"></canvas></div>
+  <div class="side">
+    <div class="panel">
+      <h3 id="listTitle">خطوات الشحن بالتوصيل</h3>
+      <ol class="list" id="list"></ol>
+      <button class="next" id="bNext">الخطوة التالية ←</button>
+    </div>
+    <div class="explain" id="explain"></div>
+    <div class="panel">
+      <div class="state">
+        <div class="sbox"><small>شحنة الكشّاف</small><b id="sE" class="zero">متعادل</b></div>
+        <div class="sbox"><small>شحنة العصا</small><b id="sR" class="neg">سالبة</b></div>
+      </div>
+      <div class="tools" style="margin-top:10px">
+        <button id="bGround" aria-pressed="false">توصيل بالأرض</button>
+        <button id="bSign">عصا موجبة بدلًا من السالبة</button>
+        <button id="bReset">إعادة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>المقارنة بين الطريقتين</h2>
+<div class="tablewrap"><table>
+  <thead><tr><th></th><th>الشحن بالتوصيل</th><th>الشحن بالحث</th></tr></thead>
+  <tbody>
+    <tr><td>هل تلمس العصا الكشّاف؟</td><td>نعم، تلامس</td><td>لا، تقترب فقط</td></tr>
+    <tr><td>هل نحتاج تأريضًا؟</td><td>لا</td><td>نعم</td></tr>
+    <tr><td>نوع الشحنة الناتجة</td><td><b>نفس</b> نوع شحنة العصا</td><td><b>عكس</b> نوع شحنة العصا</td></tr>
+    <tr><td>من أين تأتي الإلكترونات؟</td><td>تنتقل بين العصا والكشّاف</td><td>تنتقل بين الكشّاف والأرض</td></tr>
+    <tr><td>هل تفقد العصا من شحنتها؟</td><td>نعم، جزء منها</td><td>لا، تبقى كما هي</td></tr>
+  </tbody>
+</table></div>
+
+<h2>الفكرة باختصار</h2>
+<div class="ideas">
+  <div class="idea"><h3>من يتحرك؟</h3><p>في الفلزات تتحرك <b class="neg">الإلكترونات</b> فقط، أما <b class="pos">البروتونات</b> فثابتة داخل الذرات. أي شحن هو انتقال إلكترونات أو إعادة توزيعها.</p></div>
+  <div class="idea"><h3>لماذا تنفرج الورقتان؟</h3><p>عندما تحمل الورقتان شحنة من النوع نفسه تتنافران فتبتعدان، وكلما زادت الشحنة زاد الانفراج.</p></div>
+  <div class="idea"><h3>انتبه للترتيب في الحث</h3><p>افصل الأرض <b>أولًا</b> ثم أبعد العصا. لو أبعدت العصا والأرض ما زالت متصلة ترجع الإلكترونات من الأرض ويعود الكشّاف متعادلًا. جرّب ذلك!</p></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const sc=$('scene'),c=sc.getContext('2d');let W=0,H=0;
+const STEPS={
+  cond:[{t:'قرّب العصا من الكشّاف',a:'near'},{t:'المس كرة الكشّاف بالعصا',a:'touch'},{t:'أبعد العصا',a:'far'}],
+  ind:[{t:'قرّب العصا (بدون لمس)',a:'near'},{t:'وصّل الكشّاف بالأرض',a:'gon'},{t:'افصل الأرض',a:'goff'},{t:'أبعد العصا',a:'far'}]
+};
+let mode='cond',stepI=0,rodQ=-12,eQ=0,grounded=false,rodX=0,rodTarget=null,drag=null,parts=[],moveT=0,lastMsgKey='';
+// geometry
+let G={};
+function layout(){const r=sc.parentElement.getBoundingClientRect(),dp=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;sc.width=W*dp;sc.height=H*dp;c.setTransform(dp,0,0,dp,0,0);
+  const cx=W*.36,ky=H*.24,kr=Math.min(34,W*.05);G={cx,ky,kr,stemTop:ky+kr,stemBot:H*.62,leafL:Math.min(110,H*.2),groundX:W*.08,groundY:H*.9,rodLen:Math.min(260,W*.42),
+    nearX:cx+kr+40,touchX:cx+kr+2,farX:W+40};
+  if(!rodX)rodX=G.farX;}
+new ResizeObserver(layout).observe($('sceneBox'));layout();
+
+const dist=()=>Math.max(0,rodX-(G.cx+G.kr));       // gap between rod tip and knob
+const touching=()=>dist()<5;
+function induced(){if(touching())return 0;const k=Math.max(0,Math.min(1,1-dist()/(W*.35)));return Math.round(Math.abs(rodQ)*.6*k)} // electrons pushed (or pulled)
+function distrib(){ // returns charge on knob and on leaves (in electron units, + = positive)
+  const s=induced(),sg=rodQ<0?1:-1;           // negative rod → knob becomes positive
+  if(grounded){return{knob:sg*s,leaves:0}}
+  const rest=eQ-sg*s,leaves=Math.round(rest*.6);return{knob:eQ-leaves,leaves}}
+function targetEQ(){ // charge the electroscope tends to
+  if(touching()&&!grounded){const tot=rodQ+eQ;return Math.round(tot/2)}  // share charge on contact
+  if(grounded){const s=induced(),sg=rodQ<0?1:-1;return sg*s}             // earth gives/takes electrons
+  return eQ;
+}
+
+// ---- particles (electrons moving) ----
+function knobPt(){return{x:G.cx+(Math.random()-.5)*G.kr,y:G.ky+(Math.random()-.5)*G.kr}}
+function spawn(from,to){parts.push({a:from,b:to,t:0})}
+function step(dt){
+  // rod animation towards target
+  if(rodTarget!==null){const v=Math.sign(rodTarget-rodX)*Math.min(Math.abs(rodTarget-rodX),dt*420);rodX+=v;if(Math.abs(rodTarget-rodX)<.5){rodX=rodTarget;rodTarget=null}}
+  // electron transfer, one at a time
+  moveT-=dt;const tq=targetEQ();
+  if(moveT<=0&&tq!==eQ){moveT=.18;
+    const rodTip={x:rodX,y:G.ky},gnd={x:G.groundX,y:G.groundY},kp=knobPt();
+    if(touching()&&!grounded){ if(tq<eQ){spawn(rodTip,kp);eQ--;rodQ++}else{spawn(kp,rodTip);eQ++;rodQ--} }
+    else if(grounded){ if(tq<eQ){spawn(gnd,kp);eQ--}else{spawn(kp,gnd);eQ++} }
+  }
+  parts=parts.filter(p=>(p.t+=dt*2.2)<1);
+}
+
+// ---- drawing ----
+function sym(x,y,ch,col,sz=18){c.fillStyle=col;c.font=`800 ${sz}px Tajawal,Arial`;c.textAlign='center';c.textBaseline='middle';c.fillText(ch,x,y+1)}
+function draw(){
+  c.direction='rtl';c.clearRect(0,0,W,H);
+  const{cx,ky,kr,stemTop,stemBot,leafL}=G,d=distrib();
+  // table
+  c.fillStyle='#3a2a1a';c.fillRect(0,H*.84,W,H*.16);c.fillStyle='#5a4128';c.fillRect(0,H*.84,W,3);
+  // jar
+  const jx=cx-Math.min(120,W*.17),jw=2*(cx-jx),jy=H*.42,jh=H*.84-jy;
+  c.fillStyle='rgba(160,200,255,.06)';c.strokeStyle='rgba(160,200,255,.35)';c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(jx,jy,jw,jh,18):c.rect(jx,jy,jw,jh);c.fill();c.stroke();
+  c.fillStyle='#2b3566';c.fillRect(cx-26,jy-10,52,14); // insulating stopper
+  c.fillStyle='#9aa4cc';c.font='13px Tajawal,Arial';c.textAlign='left';c.direction='rtl';c.fillText('سدادة عازلة',cx+34,jy-2);
+  // stem
+  c.strokeStyle='#d9b45a';c.lineWidth=6;c.beginPath();c.moveTo(cx,stemTop);c.lineTo(cx,stemBot);c.stroke();
+  // leaves
+  const ang=Math.min(.8,Math.abs(d.leaves)*.13);
+  c.save();c.translate(cx,stemBot);
+  for(const s of[-1,1]){c.save();c.rotate(s*ang);c.fillStyle='#f0d27a';c.beginPath();c.moveTo(-3,0);c.lineTo(3,0);c.lineTo(6,leafL);c.lineTo(-6,leafL);c.closePath();c.fill();c.restore()}
+  c.restore();
+  // knob
+  const kg=c.createRadialGradient(cx-kr*.35,ky-kr*.35,3,cx,ky,kr);kg.addColorStop(0,'#fff1c2');kg.addColorStop(.6,'#e0b44a');kg.addColorStop(1,'#8a6418');c.fillStyle=kg;c.beginPath();c.arc(cx,ky,kr,0,6.3);c.fill();
+  // charges on knob
+  const kn=Math.min(10,Math.abs(d.knob)),facing=induced()>0;
+  for(let i=0;i<kn;i++){const f=kn>1?i/(kn-1):.5;const aa=facing?(-Math.PI/2.6+f*Math.PI/1.3):(f*Math.PI*2-Math.PI/2);const rr=facing?kr*.7:kr*.55;
+    sym(cx+Math.cos(aa)*rr,ky+Math.sin(aa)*rr,d.knob>0?'+':'−',d.knob>0?'#c2102a':'#05607e',17)}
+  // charges on leaves
+  const ln=Math.min(12,Math.abs(d.leaves)),per=Math.ceil(ln/2);
+  for(let j=0;j<ln;j++){const s=j%2?1:-1,k=Math.floor(j/2)+1,f=.15+.8*k/(per+1);const a=s*ang;
+    const x=cx+Math.sin(a)*leafL*f+s*12,y=stemBot+Math.cos(a)*leafL*f;sym(x,y,d.leaves>0?'+':'−',d.leaves>0?'#ff6b7a':'#5fe0ff',16)}
+  c.fillStyle='#cfd5f2';c.font='700 14px Tajawal,Arial';c.textAlign='center';c.fillText('الورقتان',cx,stemBot+leafL+22);c.fillText('كرة فلزية',cx,ky-kr-12);
+  // ground wire
+  if(grounded){c.strokeStyle='#2fbf71';c.lineWidth=4;c.beginPath();c.moveTo(cx-kr,ky);c.lineTo(G.groundX,ky);c.lineTo(G.groundX,G.groundY-10);c.stroke();
+    for(let i=0;i<3;i++){c.beginPath();c.moveTo(G.groundX-18+i*6,G.groundY-6+i*7);c.lineTo(G.groundX+18-i*6,G.groundY-6+i*7);c.stroke()}
+    c.fillStyle='#7dffb5';c.font='700 14px Tajawal,Arial';c.textAlign='center';c.fillText('الأرض',G.groundX+4,G.groundY+22)}
+  // rod
+  const rl=G.rodLen,rx=rodX,ry=ky,neg=rodQ<0;
+  const rg=c.createLinearGradient(0,ry-14,0,ry+14);if(neg){rg.addColorStop(0,'#ffd38a');rg.addColorStop(1,'#a75a10')}else{rg.addColorStop(0,'#e8fbff');rg.addColorStop(1,'#5aa0be')}
+  c.save();c.shadowColor=neg?'rgba(63,216,255,.5)':'rgba(255,77,94,.5)';c.shadowBlur=Math.abs(rodQ)*2;c.fillStyle=rg;c.beginPath();c.roundRect?c.roundRect(rx,ry-13,rl,26,13):c.rect(rx,ry-13,rl,26);c.fill();c.restore();
+  c.fillStyle='#2b3566';c.fillRect(rx+rl-50,ry-16,50,32);
+  const rn=Math.min(12,Math.abs(rodQ));for(let i=0;i<rn;i++){sym(rx+18+i*((rl-74)/Math.max(1,rn-1||1)),ry,neg?'−':'+',neg?'#04364a':'#7a0012',20)}
+  if(rx<W){c.fillStyle='#cfd5f2';c.font='700 14px Tajawal,Arial';c.textAlign='center';c.fillText(neg?'عصا مشحونة بشحنة سالبة':'عصا مشحونة بشحنة موجبة',Math.min(W-90,rx+rl/2),ry+38)}
+  else{c.fillStyle='#9aa4cc';c.font='700 15px Tajawal,Arial';c.textAlign='right';c.fillText('العصا بعيدة ← اسحبها من هنا',W-14,ky+4)}
+  // particles
+  for(const p of parts){const t=p.t,x=p.a.x+(p.b.x-p.a.x)*t,y=p.a.y+(p.b.y-p.a.y)*t;c.fillStyle='rgba(63,216,255,.3)';c.beginPath();c.arc(x,y,11,0,6.3);c.fill();c.fillStyle='#3fd8ff';c.beginPath();c.arc(x,y,7,0,6.3);c.fill();sym(x,y,'−','#03283a',13)}
+}
+
+// ---- texts ----
+function word(q,f){if(q===0)return f?'متعادلة':'متعادل';return q<0?(f?'سالبة':'سالب'):(f?'موجبة':'موجب')}
+function explain(){
+  const d=distrib(),near=induced()>0,neg=rodQ<0,sg=neg?'السالبة':'الموجبة';let t;
+  if(touching()&&!grounded)t=neg?'العصا تلامس الكرة: تنتقل إلكترونات من العصا إلى الكشّاف مباشرة، فيصبح الكشّاف سالبًا مثل العصا.':'العصا تلامس الكرة: تنتقل إلكترونات من الكشّاف إلى العصا، فيصبح الكشّاف موجبًا مثل العصا.';
+  else if(grounded&&near)t=neg?'الإلكترونات المتنافرة مع العصا تهرب من الكشّاف إلى الأرض، فتنطبق الورقتان وتبقى شحنة موجبة على الكرة.':'الأرض تعطي الكشّاف إلكترونات تنجذب نحو العصا الموجبة، فتنطبق الورقتان وتبقى شحنة سالبة على الكرة.';
+  else if(grounded)t=eQ!==targetEQ()?'الأرض ما زالت متصلة! الإلكترونات تعود لتعادل الكشّاف.':'الكشّاف متصل بالأرض وليس بجانبه شيء مشحون، فيبقى متعادلًا.';
+  else if(near&&eQ===0)t=neg?`العصا السالبة تدفع الإلكترونات بعيدًا إلى الورقتين، فتصبح الكرة موجبة والورقتان سالبتين فتنفرجان. لاحظ: الكشّاف ما زال متعادلًا ككل، وهذا فقط إعادة توزيع.`:`العصا الموجبة تجذب الإلكترونات إلى الكرة، فتصبح الورقتان موجبتين فتنفرجان. الكشّاف ما زال متعادلًا ككل.`;
+  else if(near)t='العصا قريبة فأعادت توزيع الشحنات داخل الكشّاف.';
+  else if(eQ===0)t='الكشّاف متعادل: عدد الإلكترونات يساوي عدد البروتونات، والورقتان منطبقتان.';
+  else t=`الكشّاف أصبح مشحونًا بشحنة ${word(eQ,true)} وانتشرت على الكرة والورقتين، فبقيت الورقتان منفرجتين. ${mode==='cond'?(Math.sign(eQ)===Math.sign(rodQ)?'نفس نوع شحنة العصا ✔':''):(Math.sign(eQ)!==Math.sign(rodQ)?'عكس نوع شحنة العصا ✔':'')}`;
+  $('explain').textContent=t;
+  $('sE').textContent=word(eQ)+(eQ?(eQ<0?' (فيه إلكترونات زائدة)':' (ينقصه إلكترونات)'):'');$('sE').className=eQ<0?'neg':eQ>0?'pos':'zero';
+  $('sR').textContent=word(rodQ,true);$('sR').className=rodQ<0?'neg':'pos';
+  $('bGround').setAttribute('aria-pressed',grounded);$('bGround').textContent=grounded?'فصل الأرض':'توصيل بالأرض';
+}
+function renderList(){const L=STEPS[mode];$('listTitle').textContent=mode==='cond'?'خطوات الشحن بالتوصيل':'خطوات الشحن بالحث';
+  $('list').innerHTML=L.map((s,i)=>`<li class="${i<stepI?'done':i===stepI?'now':''}"><span>${i<stepI?'✔':i+1}</span>${s.t}</li>`).join('');
+  $('bNext').disabled=stepI>=L.length;$('bNext').textContent=stepI>=L.length?'انتهت الخطوات ✔ اضغط إعادة للتكرار':'الخطوة التالية ←'}
+function doAction(a){
+  if(a==='near')rodTarget=G.nearX;
+  if(a==='touch')rodTarget=G.touchX;
+  if(a==='far')rodTarget=G.farX;
+  if(a==='gon')grounded=true;
+  if(a==='goff')grounded=false;
+}
+$('bNext').addEventListener('click',()=>{const L=STEPS[mode];if(stepI>=L.length)return;doAction(L[stepI].a);stepI++;renderList()});
+function reset(){rodQ=rodQ<0?-12:12;eQ=0;grounded=false;rodX=G.farX;rodTarget=null;parts=[];stepI=0;renderList()}
+function setMode(m){mode=m;$('mCond').setAttribute('aria-pressed',m==='cond');$('mInd').setAttribute('aria-pressed',m==='ind');reset()}
+$('mCond').addEventListener('click',()=>setMode('cond'));$('mInd').addEventListener('click',()=>setMode('ind'));
+$('bGround').addEventListener('click',()=>{grounded=!grounded});
+$('bReset').addEventListener('click',reset);
+$('bSign').addEventListener('click',()=>{rodQ=rodQ<0?12:-12;$('bSign').textContent=rodQ<0?'عصا موجبة بدلًا من السالبة':'عصا سالبة بدلًا من الموجبة';reset()});
+// drag the rod
+sc.addEventListener('pointerdown',e=>{const r=sc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const onRod=Math.abs(y-G.ky)<30&&x>rodX-10&&x<rodX+G.rodLen,onHint=rodX>=W&&x>W*.55&&Math.abs(y-G.ky)<40;
+  if(onRod||onHint){if(onHint)rodX=W-G.rodLen*.5;drag={dx:x-rodX};rodTarget=null;sc.setPointerCapture(e.pointerId)}});
+sc.addEventListener('pointermove',e=>{const r=sc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(drag){rodX=Math.max(G.touchX,Math.min(G.farX,x-drag.dx))}else sc.style.cursor=(Math.abs(y-G.ky)<30&&x>rodX-10&&x<rodX+G.rodLen)||(rodX>=W&&x>W*.55&&Math.abs(y-G.ky)<40)?'grab':'default'});
+sc.addEventListener('pointerup',()=>{drag=null});sc.addEventListener('pointercancel',()=>{drag=null});
+
+renderList();
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();explain();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
