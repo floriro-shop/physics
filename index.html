@@ -95,6 +95,12 @@ section{scroll-margin-top:16px}
 .pdfi::before{content:'';position:absolute;top:0;inset-inline-start:0;width:12px;height:12px;background:rgba(255,255,255,.35);border-bottom-right-radius:6px}
 .wsn{flex:1;line-height:1.5}.wsd{flex:0 0 auto;color:var(--acc);font-size:1.1rem}
 .ntf{border:2px solid var(--acc);border-radius:14px;padding:12px 16px;margin:14px 0 6px;background:var(--card)}
+.annb{position:relative;z-index:50;display:flex;align-items:center;gap:10px;padding:9px 14px;color:#fff;font-weight:800;font-size:.98rem;line-height:1.6;background:#0f4c81}
+.annb.w{background:#b45309}.annb.g{background:#15803d}
+.annb .at{flex:1;text-align:center;min-width:0;overflow-wrap:anywhere}.annb .ax{flex:none;min-width:32px;min-height:32px;border:0;border-radius:8px;background:rgba(255,255,255,.2);color:#fff;font:inherit;cursor:pointer}
+.annb .ad{flex:none;display:flex;gap:5px}.annb .ad i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}.annb .ad i.on{background:#fff}
+.annb .at{transition:opacity .3s}@media(prefers-reduced-motion:reduce){.annb .at{transition:none}}
+.annb .ax:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ntf h4{margin:0 0 6px;color:var(--ink);font-size:1.05rem}.ntf ul{margin:0;padding:0 18px 0 0}.ntf li{margin:3px 0;color:var(--ink);font-weight:600}.ntf li.bad{color:var(--bad)}.ntf li.good{color:var(--ok)}
 .ntf button{margin-top:8px}
 .tev{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);margin:0 0 10px}
@@ -201,6 +207,7 @@ input,select,textarea{font-weight:700}
 </style>
 </head>
 <body>
+<div id="annTop"></div>
 <div class="bg" aria-hidden="true">
 <svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice">
 <text x="60" y="120" font-size="44">E = mc²</text>
@@ -701,7 +708,7 @@ var C=2*Math.PI*44,rg=sv('svg',{viewBox:'0 0 120 120','class':'dring',role:'img'
 rg.appendChild(sv('circle',{cx:60,cy:60,r:44,fill:'none',stroke:'var(--line)','stroke-width':10}));
 rg.appendChild(sv('circle',{cx:60,cy:60,r:44,fill:'none',stroke:'var(--acc)','stroke-width':10,'stroke-linecap':'round','stroke-dasharray':(pct==null?0:C*pct/100)+' '+C,transform:'rotate(-90 60 60)'}));
 rg.appendChild(sv('text',{x:60,y:68,'text-anchor':'middle'},pct==null?'—':pct+'%'));
-top.appendChild(rg);o.appendChild(top);var ntw=ntfBox(r);if(ntw)o.appendChild(ntw);var exw=exInfo(r);if(exw)o.appendChild(exw);var dlw=dlBox();if(dlw)o.appendChild(dlw);rjModal();o.appendChild(ttPanel(r));o.appendChild(wsPanel());
+top.appendChild(rg);o.appendChild(top);var ntw=ntfBox(r);if(ntw)o.appendChild(ntw);var exw=exInfo(r);if(exw)o.appendChild(exw);var anh=document.createElement('div');o.insertBefore(anh,o.firstChild);window.annBar&&window.annBar(anh,false);var dlw=dlBox();if(dlw)o.appendChild(dlw);rjModal();o.appendChild(ttPanel(r));o.appendChild(wsPanel());
 var T=el('div','tiles');
 [['حضور',r.p],['غياب',r.a.length],['تأخر',r.l.length],['مستأذن',(r.e||[]).length],['سلوك إيجابي',pos],['سلوك سلبي',neg]].forEach(function(x){var d=el('div','tile',x[0]);d.appendChild(el('b',null,x[1]));T.appendChild(d)});
 o.appendChild(T);
@@ -832,6 +839,22 @@ var ORD={att:0,tot:1,ex:2};(c.i||[]).slice().sort(function(a,b){return (ORD[a.k]
 var nm=mk('div','hofn');x.n.forEach(function(n){nm.appendChild(mk('span','hofp','⭐ '+n))});t.appendChild(nm);if(x.v)t.appendChild(mk('div','hofv',x.v));gr.appendChild(t)});d.appendChild(gr);g.appendChild(d)})}).catch(function(){});
 fetch('/api/visits'+(hit?'?hit=1':'')).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||j.count==null)return;
 var n=Number(j.count);document.getElementById('vc').textContent=n.toLocaleString('ar-SA-u-nu-latn');document.getElementById('vcw').hidden=false}).catch(function(){});
+})();
+</script>
+<script>
+(function(){var ITEMS=null,P=null;
+function load(){if(P)return P;P=fetch('/api/ann',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){ITEMS=(j&&Array.isArray(j.items))?j.items.filter(function(x){return x&&x.t}):[];return ITEMS}).catch(function(){ITEMS=[];return ITEMS});return P}
+var sig=function(L){return L.map(function(x){return x.t+'|'+x.c}).join('~')};
+window.annBar=function(host,top){return load().then(function(L){if(!L.length)return null;var sg=sig(L);if(top){try{if(sessionStorage.getItem('ofuq_ann_x')===sg)return null}catch(e){}}
+var n=document.createElement('div');n.className='annb '+(L[0].c||'i');n.setAttribute('role','region');n.setAttribute('aria-label','إعلانات');
+var t=document.createElement('div');t.className='at';t.setAttribute('aria-live','polite');n.appendChild(t);var dots=null,i=0,tm=null,hold=false;
+function show(k){i=k;var x=L[i];n.className='annb '+(x.c||'i');t.textContent=x.t;if(dots)Array.prototype.forEach.call(dots.children,function(d,j){d.className=j===i?'on':''})}
+if(L.length>1){dots=document.createElement('div');dots.className='ad';dots.setAttribute('aria-hidden','true');L.forEach(function(){dots.appendChild(document.createElement('i'))});n.appendChild(dots);
+n.addEventListener('mouseenter',function(){hold=true});n.addEventListener('mouseleave',function(){hold=false});n.addEventListener('focusin',function(){hold=true});n.addEventListener('focusout',function(){hold=false});
+tm=setInterval(function(){if(!n.isConnected){clearInterval(tm);return}if(!hold)show((i+1)%L.length)},6000)}
+if(top){var x=document.createElement('button');x.type='button';x.className='ax';x.setAttribute('aria-label','إغلاق الإعلان');x.textContent='✕';x.addEventListener('click',function(){try{sessionStorage.setItem('ofuq_ann_x',sg)}catch(e){}n.remove()});n.appendChild(x)}
+show(0);if(host)host.appendChild(n);return n})};
+window.annBar(document.getElementById('annTop'),true);
 })();
 </script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>

@@ -119,6 +119,11 @@ module.exports = async function (req, res) {
       } else if (o.o === 'subpurge' && IDRE.test(o.pid)) {
         const rids = (await pipe([['SMEMBERS', 'ofuq:subrids']]))[0].result || [];
         for (const r of rids) await delSub(r, o.pid);
+      } else if (o.o === 'annset') {
+        const src = Array.isArray(o.v) ? o.v.slice(0, 8) : [];
+        const items = src.map((x) => ({ t: String((x && x.t) || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, 200), c: ['i', 'w', 'g'].includes(x && x.c) ? x.c : 'i', u: /^\d{4}-\d{2}-\d{2}$/.test((x && x.u) || '') ? x.u : '' })).filter((x) => x.t);
+        if (items.length) cmds.push(['SET', 'ofuq:ann', JSON.stringify({ items, upd: new Date().toISOString() })]);
+        else cmds.push(['DEL', 'ofuq:ann']);
       } else if (o.o === 'aset') {
         if (o.v === null) cmds.push(['DEL', 'ofuq:ach']);
         else if (o.v && typeof o.v === 'object') { const j = JSON.stringify(o.v); if (j.length > 60000) return send(res, 413, { error: 'big' }); cmds.push(['SET', 'ofuq:ach', j]); }
