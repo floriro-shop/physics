@@ -376,7 +376,11 @@ h+='background:#fbf6ea;font-family:'+FB+'">'
 +sig('#0e5f63','#c9a24a','left:150px;top:586px;',['المدير',o.principal])+sig('#0e5f63','#c9a24a','right:150px;top:586px;',['المعلم',o.teacher])
 +dt.replace('position:absolute;','position:absolute;bottom:80px;color:#6a5a30;');
 }
-return h+'</div>'}
+h+='</div>';
+return h.replace(/<svg ([^>]*)>([\s\S]*?)<\/svg>/g,function(m,at,inn){var ids=(inn.match(/id="([^"]+)"/g)||[]).join(''),u=inn.match(/url\(#[^)]+\)/g)||[];for(var k=0;k<u.length;k++){if(ids.indexOf('id="'+u[k].slice(5,-1)+'"')<0)return m}
+var st=(at.match(/style="([^"]*)"/)||[])[1]||'',rest=at.replace(/style="[^"]*"/,'');
+var sv='<svg xmlns="http://www.w3.org/2000/svg" '+rest+'>'+inn+'</svg>',w=(rest.match(/width="(\d+)"/)||[])[1],hh=(rest.match(/height="(\d+)"/)||[])[1];
+return '<img alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv)+'" width="'+w+'" height="'+hh+'" style="'+st+'">'})}
 function certP(){return S.cpn===1||S.cpn===2?S.cpn:curP()}
 function certData(l){var cf=CF(),td=today(),cp=certP(),o=[];
 l.forEach(function(z){if(stStart(z)>td)return;var t=pt(z,cp),pc=t/60*100,A=AT(z),ab=0,dd=0;for(var d in A){if(wk(d)||perOf(d,cf)!==cp)continue;dd++;if(A[d]==='a')ab++}var ar=dd?ab/dd*100:0;
