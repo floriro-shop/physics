@@ -293,7 +293,7 @@ var hj=hijri(o.date);
 return '<div style="font-size:14px;color:#111;line-height:1.5">'
 +'<div style="display:flex;justify-content:space-between;align-items:flex-start;direction:rtl"><div style="flex:1;font-size:13.5px"><div style="font-weight:800;font-size:15px">المملكة العربية السعودية</div><div>وزارة التعليم</div><div>'+esc(r.edu)+'</div><div>مدرسة: '+esc(r.school)+'</div></div>'
 +'<div style="flex:0 0 150px;text-align:center"><img src="'+MOELOGO+'" style="width:128px;height:auto" alt=""></div>'
-+'<div style="flex:1;font-size:13px"><div style="display:flex;gap:8px"><b style="color:'+G+'">اليوم:</b><span>'+esc(dayAr(o.date))+'</span></div><div style="display:flex;gap:8px;margin-top:3px"><b style="color:'+G+'">التاريخ:</b><span dir="ltr">'+esc(hj)+' هـ</span></div><div style="display:flex;gap:8px;margin-top:3px"><b style="color:'+G+'">الموافق:</b><span dir="ltr">'+esc(o.date.replace(/-/g,'/'))+' م</span></div></div></div>'
++'<div style="flex:1;font-size:13px"><div style="display:flex;gap:8px"><b style="color:'+G+'">اليوم:</b><span>'+esc(dayAr(o.date))+'</span></div><div style="display:flex;gap:8px;margin-top:3px"><b style="color:'+G+'">التاريخ:</b><span dir="ltr">'+esc(arD(hj))+' هـ</span></div><div style="display:flex;gap:8px;margin-top:3px"><b style="color:'+G+'">الموافق:</b><span dir="ltr">'+esc(arD(o.date.replace(/-/g,'/')))+' م</span></div></div></div>'
 +'<div style="margin:6px auto 12px;width:62%;text-align:center;border:2px solid '+G+';border-top-width:3px;padding:8px 0;font-weight:800;font-size:18px;background:#f6fbf8">نموذج إحالة طالب <span style="color:'+G+'">إلى</span> '+esc(rc)+'</div>'
 +'<div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px"><span>المكرم/ '+esc(rc)+'</span><span>حفظه الله</span></div>'
 +'<div style="margin-top:6px;font-size:13.5px">السلام عليكم ورحمة الله وبركاته، وبعد: فنحيل إليكم الطالب الموضحة بياناته أدناه لدراسة حالته واتخاذ ما ترونه مناسباً.</div>'
@@ -322,7 +322,7 @@ var FT="'Aref Ruqaa','Amiri','FreeSerif',serif",FB="'Amiri','IBM Plex Sans Arabi
 var W=1123,H=794;
 var sig=function(col,line,top,lab){return '<div style="position:absolute;'+top+'width:300px;text-align:center"><div style="font:700 26px '+FB+';color:'+col+'">'+lab[0]+'</div><div style="height:4px;background:'+line+';border-radius:3px;margin:6px 24px 10px"></div><div style="font:700 25px '+FB+';color:'+col+'">'+esc(lab[1])+'</div></div>'};
 var LG=function(sty,fl){var q=function(src,side){return src?'<img src="'+src+'" alt="" style="position:absolute;'+side+';height:'+sty.h+'px;max-width:200px;object-fit:contain;top:'+sty.t+'px;'+(fl||'')+'">':''};return q(o.logo,'left:'+sty.x+'px')+q(o.logo2,'right:'+sty.x+'px')};
-var dt=o.date?'<div style="position:absolute;left:0;right:0;text-align:center;font:600 19px '+FU+'">'+esc(o.date)+'</div>':'';
+var dt=o.date?'<div style="position:absolute;left:0;right:0;text-align:center;font:600 19px '+FU+'">'+esc(arD(o.date))+'</div>':'';
 var h='<div id="cert" style="position:relative;width:'+W+'px;height:'+H+'px;overflow:hidden;direction:rtl;box-sizing:border-box;';
 var d=+o.d||1;
 if(d===1){
@@ -409,7 +409,8 @@ var im=await new Promise(function(ok){var i=new Image();i.onload=function(){ok(i
 var w=im.naturalWidth,h=im.naturalHeight,m=480,sc=Math.min(1,m/Math.max(w,h)),out='';for(var t=0;t<4;t++){var cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w*sc));cv.height=Math.max(1,Math.round(h*sc));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);out=cv.toDataURL('image/png');if(out.length<250000)break;sc*=.7}
 if(out.length>=400000){say('الصورة ثقيلة، اختر أصغر.');return}var c=CF().cert,n=Object.assign({},c);n['l'+k]=out;if(await saveCfg({cert:n})){say('تم حفظ الشعار.',true);build()}}
 document.addEventListener('change',function(e){var t=e.target;if(t&&(t.id==='lg1f'||t.id==='lg2f')){var f=t.files&&t.files[0];lgUp(t.id==='lg1f'?'1':'2',f)}});
-function certHij(){var h=hijri(today()).split('/');return h.length===3?'التاريخ: '+h[2]+' / '+h[1]+' / '+h[0]+' هـ':''}
+function arD(t){return String(t==null?'':t).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.charAt(+d)})}
+function certHij(){var h=hijri(today()).split('/');return h.length===3?arD('التاريخ: '+h[2]+' / '+h[1]+' / '+h[0]+' هـ'):''}
 function certModal(id,t,pn){var z=byId(id);if(!z)return;var r=REF(),w=document.createElement('div');w.className='wel';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','شهادة');
 var pw=' في الفترة '+(PNM[pn]||''),body0=t==='t'?'لتفوقه الدراسي'+pw+' في مادة ('+(r.subject||'الفيزياء')+')، ونتمنى له دوام التفوق والنجاح إن شاء الله':'لجهوده المتميزة والتزامه'+pw+'، ونتمنى له دوام التوفيق والنجاح إن شاء الله';
 var intro0=t==='s'?'يسر إدارة مدرسة '+r.school+' أن تتقدم بوافر الشكر والتقدير للطالب':'تتقدم إدارة مدرسة '+r.school+' بجزيل الشكر والتقدير للطالب';
