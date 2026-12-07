@@ -65,7 +65,7 @@ module.exports = async function (req, res) {
     if (req.method !== 'POST') return send(res, 405, { error: 'method' });
     const b = await readBody(req);
     const rid = String(b.rid || ''), pid = String(b.pid || ''), sid = String(b.sid || '');
-    if (!RIDRE.test(rid) || !PIDRE.test(pid) || !SIDRE.test(sid)) return send(res, 400, { error: 'args' });
+    if (!RIDRE.test(rid) || !PIDRE.test(pid) || (b.a !== 'del' && !SIDRE.test(sid))) return send(res, 400, { error: 'args' });
     const ex = (await pipe([['EXISTS', 'ofuq:rep:' + rid]]))[0].result;
     if (Number(ex) !== 1) return send(res, 404, { error: 'none' });
     const list = await projs();
@@ -73,6 +73,17 @@ module.exports = async function (req, res) {
     if (!pj) return send(res, 400, { error: 'type' });
     if (pj.dl && new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10) > pj.dl) return send(res, 403, { error: 'closed' });
     { let lm = null; try { lm = JSON.parse((await pipe([['HGET', 'ofuq:sub:' + rid, pid]]))[0].result); } catch (e) { } if (lm && lm.ap) return send(res, 409, { error: 'locked' }); }
+    if (b.a === 'del') {
+      const r0 = await pipe([['HGET', 'ofuq:sub:' + rid, pid]]);
+      let m0 = null; try { m0 = JSON.parse(r0[0].result); } catch (e) { }
+      const fs0 = filesOf(m0).filter((f) => f && f.sid && SIDRE.test(String(f.sid)));
+      if (!m0 || m0.rj || !fs0.length) return send(res, 200, { ok: true });
+      const dc = []; let dl = 0;
+      fs0.forEach((f) => { dl += f.len || 0; for (let i = 0; i < (f.n || 0) && i < 10; i++) dc.push(['DEL', 'ofuq:sc:' + rid + ':' + pid + ':' + f.sid + ':' + i]); });
+      dc.push(['HDEL', 'ofuq:sub:' + rid, pid], ['DECRBY', 'ofuq:subbytes', dl]);
+      await pipe(dc);
+      return send(res, 200, { ok: true });
+    }
     const base = 'ofuq:sc:' + rid + ':' + pid + ':' + sid + ':';
     const n = parseInt(b.n, 10);
     if (!(n >= 1 && n <= MAXN)) return send(res, 400, { error: 'n' });
