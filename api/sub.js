@@ -80,7 +80,7 @@ module.exports = async function (req, res) {
       if (!m0 || m0.rj || !fs0.length) return send(res, 200, { ok: true });
       const dc = []; let dl = 0;
       fs0.forEach((f) => { dl += f.len || 0; for (let i = 0; i < (f.n || 0) && i < 10; i++) dc.push(['DEL', 'ofuq:sc:' + rid + ':' + pid + ':' + f.sid + ':' + i]); });
-      dc.push(['HDEL', 'ofuq:sub:' + rid, pid], ['DECRBY', 'ofuq:subbytes', dl]);
+      dc.push(['HDEL', 'ofuq:sub:' + rid, pid], ['HDEL', 'ofuq:subk:' + pid, rid], ['DECRBY', 'ofuq:subbytes', dl]);
       await pipe(dc);
       return send(res, 200, { ok: true });
     }
@@ -105,19 +105,24 @@ module.exports = async function (req, res) {
       if (lens.some((l) => l === 0)) return send(res, 400, { error: 'missing' });
       const total = lens.reduce((s, l) => s + l, 0);
       if (total > MAXLEN) { await pipe(keys.map((k) => ['DEL', k])); return send(res, 413, { error: 'big' }); }
-      const r = await pipe([['GET', 'ofuq:subbytes'], ['HGET', 'ofuq:sub:' + rid, pid]]);
+      const r = await pipe([['GET', 'ofuq:subbytes'], ['HGET', 'ofuq:sub:' + rid, pid], ['HGET', 'ofuq:subk:' + pid, rid]]);
       let old = null; try { old = JSON.parse(r[1].result); } catch (e) { }
       const oldFs = filesOf(old), cur = Number(r[0].result || 0), oldLen = oldFs.reduce((s, f) => s + (f.len || 0), 0);
       if (mime === 'application/pdf' && fslot !== 0) { await pipe(keys.map((k) => ['DEL', k])); return send(res, 400, { error: 'pdf' }); }
       if (fslot > 0 && oldFs.length && oldFs[0].mime === 'application/pdf') { await pipe(keys.map((k) => ['DEL', k])); return send(res, 400, { error: 'pdf' }); }
       if (fslot > 0 && oldFs.length !== fslot) { await pipe(keys.map((k) => ['DEL', k])); return send(res, 400, { error: 'order' }); }
-      const nf = { sid, n, len: total, name, mime, size };
+      const hh = /^(d[0-9a-f]{64}|s[0-9a-f]{32})$/.test(String(b.h || '')) ? String(b.h) : '';
+      const nf = { sid, n, len: total, name, mime, size }; if (hh) nf.h = hh;
+      const kk0 = String(b.k || ''), kk = (kk0.length >= 300 && kk0.length <= 12000 && /^[A-Za-z0-9+/=]+$/.test(kk0)) ? kk0 : '';
+      let ka = []; try { const x = JSON.parse(r[2].result); if (Array.isArray(x)) ka = x.map((v) => (typeof v === 'string' ? v : '')); } catch (e) { }
+      if (fslot === 0) ka = [kk]; else { ka = ka.slice(0, fslot); while (ka.length < fslot) ka.push(''); ka.push(kk); }
       const newFs = fslot === 0 ? [nf] : oldFs.concat([nf]);
       const newLen = newFs.reduce((s, f) => s + (f.len || 0), 0);
       if (cur + newLen - oldLen > QUOTA) { await pipe(keys.map((k) => ['DEL', k])); return send(res, 507, { error: 'full' }); }
       const meta = { fs: newFs, len: newLen, name: newFs[0].name, mime: newFs[0].mime, size: newFs.reduce((s, f) => s + (f.size || 0), 0), upd: new Date().toISOString() };
       const cmds = keys.map((k) => ['PERSIST', k]);
       cmds.push(['HSET', 'ofuq:sub:' + rid, pid, JSON.stringify(meta)], ['SADD', 'ofuq:subrids', rid], ['INCRBY', 'ofuq:subbytes', newLen - oldLen]);
+      if (ka.some((v) => v)) cmds.push(['HSET', 'ofuq:subk:' + pid, rid, JSON.stringify(ka)]); else cmds.push(['HDEL', 'ofuq:subk:' + pid, rid]);
       if (fslot === 0) oldFs.forEach((f) => { if (f.sid && f.sid !== sid) for (let i = 0; i < (f.n || 0) && i < 10; i++) cmds.push(['DEL', 'ofuq:sc:' + rid + ':' + pid + ':' + f.sid + ':' + i]); });
       await pipe(cmds);
       return send(res, 200, { ok: true, meta });

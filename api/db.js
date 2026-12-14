@@ -22,7 +22,7 @@ const IDRE = /^[A-Za-z0-9_-]{1,40}$/, RIDRE = /^[0-9a-f]{32}$/;
 async function delSub(rid, pid) {
   const h = (await pipe([['HGET', 'ofuq:sub:' + rid, pid]]))[0].result; if (!h) return;
   let m = null; try { m = JSON.parse(h); } catch (e) { }
-  const c = [['HDEL', 'ofuq:sub:' + rid, pid]];
+  const c = [['HDEL', 'ofuq:sub:' + rid, pid], ['HDEL', 'ofuq:subk:' + pid, rid]];
   if (m) { const fl = Array.isArray(m.fs) ? m.fs : (m.sid ? [m] : []); fl.forEach((f) => { for (let i = 0; i < (f.n || 0) && i < 10; i++) c.push(['DEL', 'ofuq:sc:' + rid + ':' + pid + ':' + f.sid + ':' + i]); }); if (m.len) c.push(['DECRBY', 'ofuq:subbytes', m.len]); }
   await pipe(c);
 }
@@ -33,7 +33,7 @@ async function okSub(rid, pid) {
   const c = [];
   const fl = Array.isArray(m.fs) ? m.fs : (m.sid ? [m] : []); fl.forEach((f) => { for (let i = 0; i < (f.n || 0) && i < 10; i++) c.push(['DEL', 'ofuq:sc:' + rid + ':' + pid + ':' + f.sid + ':' + i]); });
   if (m.len) c.push(['DECRBY', 'ofuq:subbytes', m.len]);
-  c.push(['HSET', 'ofuq:sub:' + rid, pid, JSON.stringify({ ap: 1, fs: [], len: 0, size: 0, upd: new Date().toISOString() })]);
+  c.push(['HSET', 'ofuq:sub:' + rid, pid, JSON.stringify({ ap: 1, fs: [], len: 0, size: 0, hs: fl.map((f) => f && f.h).filter(Boolean).slice(0, 10), upd: new Date().toISOString() })]);
   await pipe(c);
 }
 async function rjSub(rid, pid, msg) {
@@ -43,6 +43,7 @@ async function rjSub(rid, pid, msg) {
   const c = [];
   const fl = Array.isArray(m.fs) ? m.fs : (m.sid ? [m] : []); fl.forEach((f) => { for (let i = 0; i < (f.n || 0) && i < 10; i++) c.push(['DEL', 'ofuq:sc:' + rid + ':' + pid + ':' + f.sid + ':' + i]); });
   if (m.len) c.push(['DECRBY', 'ofuq:subbytes', m.len]);
+  c.push(['HDEL', 'ofuq:subk:' + pid, rid]);
   c.push(['HSET', 'ofuq:sub:' + rid, pid, JSON.stringify(Object.assign({ rj: 1, fs: [], len: 0, size: 0, upd: new Date().toISOString() }, msg ? { msg } : {}))]);
   await pipe(c);
 }
@@ -65,6 +66,11 @@ module.exports = async function (req, res) {
       await pipe([['SET', fk, 0, 'EX', 600, 'NX'], ['INCR', fk]]);
       return send(res, 401, { error: 'bad-key' });
     }
+    { const mk = /(?:^|[?&])subk=([A-Za-z0-9_-]{1,40})(?:&|$)/.exec(String(req.url || '')); if (req.method === 'GET' && mk) {
+      const a = (await pipe([['HGETALL', 'ofuq:subk:' + mk[1]]]))[0].result || [], k = {};
+      for (let j = 0; j < a.length; j += 2) { try { k[a[j]] = JSON.parse(a[j + 1]); } catch (e) { } }
+      return send(res, 200, { k });
+    } }
     if (req.method === 'GET' && /(?:^|[?&])subs=1(?:&|$)/.test(String(req.url || ''))) {
       const rids = (await pipe([['SMEMBERS', 'ofuq:subrids']]))[0].result || [];
       const out = rids.length ? await pipe(rids.map((r) => ['HGETALL', 'ofuq:sub:' + r])) : [];
@@ -119,6 +125,7 @@ module.exports = async function (req, res) {
       } else if (o.o === 'subpurge' && IDRE.test(o.pid)) {
         const rids = (await pipe([['SMEMBERS', 'ofuq:subrids']]))[0].result || [];
         for (const r of rids) await delSub(r, o.pid);
+        await pipe([['DEL', 'ofuq:subk:' + o.pid]]);
       } else if (o.o === 'annset') {
         const src = Array.isArray(o.v) ? o.v.slice(0, 8) : [];
         const items = src.map((x) => ({ t: String((x && x.t) || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, 200), c: ['i', 'w', 'g'].includes(x && x.c) ? x.c : 'i', u: /^\d{4}-\d{2}-\d{2}$/.test((x && x.u) || '') ? x.u : '' })).filter((x) => x.t);
