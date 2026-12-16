@@ -113,7 +113,7 @@ module.exports = async function (req, res) {
       if (fslot > 0 && oldFs.length !== fslot) { await pipe(keys.map((k) => ['DEL', k])); return send(res, 400, { error: 'order' }); }
       const hh = /^(d[0-9a-f]{64}|s[0-9a-f]{32})$/.test(String(b.h || '')) ? String(b.h) : '';
       const nf = { sid, n, len: total, name, mime, size }; if (hh) nf.h = hh;
-      const kk0 = String(b.k || ''), kk = (kk0.length >= 300 && kk0.length <= 12000 && /^[A-Za-z0-9+/=]+$/.test(kk0)) ? kk0 : '';
+      const kk0 = String(b.k || ''), kk = (kk0.length >= 300 && kk0.length <= 14000 && /^[A-Za-z0-9+/=]+$/.test(kk0)) ? kk0 : '';
       let ka = []; try { const x = JSON.parse(r[2].result); if (Array.isArray(x)) ka = x.map((v) => (typeof v === 'string' ? v : '')); } catch (e) { }
       if (fslot === 0) ka = [kk]; else { ka = ka.slice(0, fslot); while (ka.length < fslot) ka.push(''); ka.push(kk); }
       const newFs = fslot === 0 ? [nf] : oldFs.concat([nf]);
