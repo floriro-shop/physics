@@ -71,6 +71,10 @@ module.exports = async function (req, res) {
       for (let j = 0; j < a.length; j += 2) { try { k[a[j]] = JSON.parse(a[j + 1]); } catch (e) { } }
       return send(res, 200, { k });
     } }
+    if (req.method === 'GET' && /(?:^|[?&])reqs=1(?:&|$)/.test(String(req.url || ''))) {
+      const l = (await pipe([['LRANGE', 'ofuq:req', 0, 499]]))[0].result || [];
+      return send(res, 200, { r: l });
+    }
     if (req.method === 'GET' && /(?:^|[?&])subs=1(?:&|$)/.test(String(req.url || ''))) {
       const rids = (await pipe([['SMEMBERS', 'ofuq:subrids']]))[0].result || [];
       const out = rids.length ? await pipe(rids.map((r) => ['HGETALL', 'ofuq:sub:' + r])) : [];
@@ -94,6 +98,7 @@ module.exports = async function (req, res) {
     if (!ops.length || ops.length > 300) return send(res, 400, { error: 'ops' });
     const cmds = [];
     for (const o of ops) {
+      if (o.o === 'reqtrim' && Number.isInteger(o.n) && o.n > 0 && o.n <= 500) { cmds.push(['LTRIM', 'ofuq:req', o.n, -1]); continue; }
       if (o.o === 'sset' && IDRE.test(o.id) && o.d && typeof o.d === 'object') {
         const d = Object.assign({}, o.d); delete d.id;
         const j = JSON.stringify(d); if (j.length > 600000) return send(res, 413, { error: 'big' });

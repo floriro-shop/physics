@@ -1027,7 +1027,7 @@ var cand=S.st.filter(function(z){return nk(z.name)===nk(q.name)&&(!q.sec||clsMat
 if(cand.length!==1)return{ok:false,err:cand.length?'يوجد أكثر من طالب بهذا الاسم.':'ما لقيت طالباً بهذا الاسم والشعبة.'};
 var z=cand[0],cf=CF(),d=perOf(today(),cf)===q.tp?today():cf.p[q.tp-1][0],rc={d:d,rd:today()+' '+new Date().toTimeString().slice(0,5),k:'u',n:'استفادة من الفائض',p:q.p,b:q.b,pr:q.tp,sp:q.sp,st:'p',note:''};if(q.rid)rc.rid=q.rid;
 if(!await saveRec(z,(z.rec||[]).concat([rc])))return{ok:false,err:'تعذّر الحفظ.'};return{ok:true,name:z.name}}
-async function pullReq(silent){if(pulling)return;pulling=true;try{var res=await fetch('https://ntfy.sh/'+TOPIC+'/json?poll=1&since=all'),tx=await res.text(),n=0;
+async function pullReq(silent){if(pulling)return;pulling=true;try{var n=0,tx='';try{var rr=await OFQ.reqs();if(rr.r&&rr.r.length){var done=0;for(var q=0;q<rr.r.length;q++){var x=await addReq(rr.r[q]);if(x.ok)n++;if(x.ok||x.dup||/ما لقيت|تعذّر قراءة|يوجد أكثر/.test(x.err||''))done++;else break}if(done)await OFQ.reqtrim(done)}}catch(e){}try{var res=await fetch('https://ntfy.sh/'+TOPIC+'/json?poll=1&since=all'),tx=await res.text()}catch(e){tx=''}
 var ls=tx.split('\n');for(var i=0;i<ls.length;i++){if(!ls[i].trim())continue;var m;try{m=JSON.parse(ls[i])}catch(e){continue}if(m.event!=='message'||!m.message)continue;var r=await addReq(m.message);if(r.ok)n++}
 if(!silent||n)say(n?'وصل '+n+' طلب جديد.':'لا توجد طلبات جديدة.',true)}catch(e){if(!silent)say('تعذّر جلب الطلبات الآن. تُضاف تلقائياً كل ساعة تقريباً.')}pulling=false}
 async function act(b){
@@ -1354,7 +1354,7 @@ doc:function(id){return{set:function(d){return enqueue(async function(){var o=JS
 dl={save:async function(o){var nm=o.filename||'file',ext=(nm.split('.').pop()||'').toLowerCase(),mime={pdf:'application/pdf',json:'application/json',txt:'text/plain;charset=utf-8',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}[ext]||'application/octet-stream';
 var blob=new Blob([o.data],{type:mime}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);return{status:'saved'}}};
 window.OFQ={
-kd:kd,subk:async function(pid){var r=await call('GET',null,'?subk='+encodeURIComponent(pid));if(r.status!==200)throw new Error('http '+r.status);return r.json()},subs:async function(){var r=await call('GET',null,'?subs=1');if(r.status!==200)throw new Error('http '+r.status);return r.json()},subop:function(op){return enqueue(function(){return post([op])})},
+reqs:async function(){var r=await call('GET',null,'?reqs=1');if(r.status!==200)throw new Error('http '+r.status);return r.json()},reqtrim:async function(n){await post([{o:'reqtrim',n:n}])},kd:kd,subk:async function(pid){var r=await call('GET',null,'?subk='+encodeURIComponent(pid));if(r.status!==200)throw new Error('http '+r.status);return r.json()},subs:async function(){var r=await call('GET',null,'?subs=1');if(r.status!==200)throw new Error('http '+r.status);return r.json()},subop:function(op){return enqueue(function(){return post([op])})},
 
 exp:async function(){var data=JSON.stringify({v:1,cfg:CFG,students:ST});await dl.save({filename:'ofuq-backup-'+today()+'.json',data:data});say('تم تجهيز النسخة الاحتياطية.',true)},
 pubAch:async function(v){try{await post([{o:'aset',v:v}]);return true}catch(e){say('تعذّر نشر الإنجازات في الصفحة الرئيسية.');return false}},
